@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>夜之地 · THE NIGHT LAND — 中文精校全译本 &amp; 中英双语平行珍藏版</title>
-  <meta name="description" content="威廉·霍普·霍奇森 1912 年哥特宇宙恐怖与垂死地球开山史诗《夜之地》（The Night Land）中文文学双审精校全译本与中英双语平行阅读站。" />
+  <title>夜之地 · THE NIGHT LAND — 双译风中文精校全译本（现代白话 &amp; 古雅史诗）</title>
+  <meta name="description" content="威廉·霍普·霍奇森 1912 年哥特宇宙恐怖与垂死地球开山史诗《夜之地》（The Night Land）中文双译风（现代流畅白话版 + 古雅史诗珍藏版）全译本与双语平行阅读站。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
@@ -15,7 +15,6 @@
     <!-- Left Collapsible Collector's Book Spine -->
     <aside class="book-spine" id="bookSpine" aria-label="全书章节目录">
       <div class="spine-brand">
-        <!-- Geometric Great Redoubt Pyramid + Inclined Earth-Current Ring -->
         <svg class="redoubt-emblem" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="spireGold" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
@@ -43,9 +42,10 @@
           <span id="bookProgressLabel">全书精译载入中…</span>
           <span id="bookCharCount"></span>
         </div>
-        <div class="epub-buttons">
-          <a class="btn-epub" href="./downloads/the-night-land-zh.epub" download>纯中文 EPUB</a>
-          <a class="btn-epub" href="./downloads/the-night-land-bilingual.epub" download>双语版 EPUB</a>
+        <div class="epub-buttons epub-buttons-3">
+          <a class="btn-epub" href="./downloads/the-night-land-zh-modern.epub" download title="下载现代流畅白话版 EPUB">白话 EPUB</a>
+          <a class="btn-epub" href="./downloads/the-night-land-zh.epub" download title="下载古雅史诗珍藏版 EPUB">古雅 EPUB</a>
+          <a class="btn-epub" href="./downloads/the-night-land-bilingual.epub" download title="下载中英双语平行版 EPUB">双语 EPUB</a>
         </div>
       </div>
     </aside>
@@ -59,9 +59,17 @@
         </div>
 
         <div class="head-controls">
-          <div class="mode-pills" role="tablist" aria-label="阅读模式">
+          <!-- Chinese Register Switch: Modern Baihua vs Classical Epic -->
+          <div class="mode-pills register-pills" role="tablist" aria-label="中文译风切换">
+            <button class="reg-btn active" data-reg="modern" type="button" title="自然好读的现代小说白话译本">现代白话</button>
+            <button class="reg-btn" data-reg="classical" type="button" title="复刻原著17世纪庄严感的古雅译本">古雅史诗</button>
+          </div>
+
+          <!-- Layout Mode Switch -->
+          <div class="mode-pills" role="tablist" aria-label="版式模式">
             <button class="mode-btn active" data-mode="parallel" type="button">中英对读</button>
-            <button class="mode-btn" data-mode="zh" type="button">纯中文译本</button>
+            <button class="mode-btn" data-mode="zh" type="button">纯中文</button>
+            <button class="mode-btn" data-mode="dual_zh" type="button" title="左栏古雅史诗版 · 右栏现代白话版逐段对照">古白双译</button>
             <button class="mode-btn" data-mode="en" type="button">英文原著</button>
           </div>
 
@@ -83,7 +91,6 @@
           <p class="chapter-sub-en" id="chapterTitleEn">Mirdath the Beautiful</p>
           <div class="fleuron-divider" aria-hidden="true">
             <span class="fleuron-line"></span>
-            <!-- 8-Point Archival Compass Star Fleuron -->
             <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M16 2L18.6 13.4L30 16L18.6 18.6L16 30L13.4 18.6L2 16L13.4 13.4L16 2Z" stroke="currentColor" stroke-width="1.2" />
               <path d="M7.5 7.5L14.5 14.5M24.5 7.5L17.5 14.5M7.5 24.5L14.5 17.5M24.5 24.5L17.5 17.5" stroke="currentColor" stroke-width="0.9" opacity="0.7" />
@@ -91,6 +98,7 @@
             </svg>
             <span class="fleuron-line"></span>
           </div>
+          <p class="edition-caption" id="editionCaption"></p>
         </header>
 
         <section class="spread-rows" id="spreadRows" aria-live="polite"></section>
@@ -103,7 +111,7 @@
     </div>
   </div>
 
-  <!-- Right Slide-over Glossary & Editorial Charter Drawer (Direct child of body) -->
+  <!-- Right Slide-over Glossary & Editorial Charter Drawer -->
   <div class="drawer-backdrop" id="glossaryBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <aside class="glossary-drawer">
       <div class="drawer-head">

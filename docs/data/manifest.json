@@ -7,6 +7,8 @@
   "total_words_en": 196903,
   "translated_words_en": 196903,
   "total_chars_zh": 281265,
+  "total_chars_zh_modern": 295807,
+  "modern_chapters_count": 17,
   "chapters": [
     {
       "chapter": 1,
@@ -15,6 +17,8 @@
       "title_zh": "丽人米尔达斯",
       "word_count_en": 7169,
       "char_count_zh": 10955,
+      "char_count_zh_modern": 11621,
+      "has_modern": true,
       "paragraph_count": 88,
       "note_count": 8,
       "translated": true
@@ -26,6 +30,8 @@
       "title_zh": "最后堡垒",
       "word_count_en": 5851,
       "char_count_zh": 9414,
+      "char_count_zh_modern": 9871,
+      "has_modern": true,
       "paragraph_count": 65,
       "note_count": 9,
       "translated": true
@@ -37,6 +43,8 @@
       "title_zh": "寂夜幽召",
       "word_count_en": 6215,
       "char_count_zh": 10055,
+      "char_count_zh_modern": 10742,
+      "has_modern": true,
       "paragraph_count": 79,
       "note_count": 9,
       "translated": true
@@ -48,6 +56,8 @@
       "title_zh": "声息骤绝",
       "word_count_en": 10933,
       "char_count_zh": 17006,
+      "char_count_zh_modern": 18112,
+      "has_modern": true,
       "paragraph_count": 138,
       "note_count": 10,
       "translated": true
@@ -59,6 +69,8 @@
       "title_zh": "步入夜之地",
       "word_count_en": 4914,
       "char_count_zh": 7446,
+      "char_count_zh_modern": 7858,
+      "has_modern": true,
       "paragraph_count": 66,
       "note_count": 6,
       "translated": true
@@ -70,6 +82,8 @@
       "title_zh": "孤征之途",
       "word_count_en": 4646,
       "char_count_zh": 7085,
+      "char_count_zh_modern": 7359,
+      "has_modern": true,
       "paragraph_count": 63,
       "note_count": 5,
       "translated": true
@@ -81,6 +95,8 @@
       "title_zh": "夜之地",
       "word_count_en": 23437,
       "char_count_zh": 33229,
+      "char_count_zh_modern": 34891,
+      "has_modern": true,
       "paragraph_count": 236,
       "note_count": 15,
       "translated": true
@@ -92,6 +108,8 @@
       "title_zh": "下越万仞巨坡",
       "word_count_en": 7247,
       "char_count_zh": 10182,
+      "char_count_zh_modern": 10817,
+      "has_modern": true,
       "paragraph_count": 82,
       "note_count": 5,
       "translated": true
@@ -103,6 +121,8 @@
       "title_zh": "幽暗巨塔",
       "word_count_en": 19092,
       "char_count_zh": 25982,
+      "char_count_zh_modern": 27252,
+      "has_modern": true,
       "paragraph_count": 206,
       "note_count": 2,
       "translated": true
@@ -114,6 +134,8 @@
       "title_zh": "往昔少女",
       "word_count_en": 11840,
       "char_count_zh": 16813,
+      "char_count_zh_modern": 17491,
+      "has_modern": true,
       "paragraph_count": 138,
       "note_count": 3,
       "translated": true
@@ -125,6 +147,8 @@
       "title_zh": "归途",
       "word_count_en": 12358,
       "char_count_zh": 17228,
+      "char_count_zh_modern": 17852,
+      "has_modern": true,
       "paragraph_count": 162,
       "note_count": 5,
       "translated": true
@@ -136,6 +160,8 @@
       "title_zh": "幽峡下行",
       "word_count_en": 19754,
       "char_count_zh": 27479,
+      "char_count_zh_modern": 28753,
+      "has_modern": true,
       "paragraph_count": 257,
       "note_count": 3,
       "translated": true
@@ -147,6 +173,8 @@
       "title_zh": "循岸归行",
       "word_count_en": 28337,
       "char_count_zh": 39185,
+      "char_count_zh_modern": 41122,
+      "has_modern": true,
       "paragraph_count": 330,
       "note_count": 0,
       "translated": true
@@ -158,6 +186,8 @@
       "title_zh": "孤岛之上",
       "word_count_en": 12825,
       "char_count_zh": 18177,
+      "char_count_zh_modern": 18756,
+      "has_modern": true,
       "paragraph_count": 136,
       "note_count": 4,
       "translated": true
@@ -169,6 +199,8 @@
       "title_zh": "行经静默之屋",
       "word_count_en": 12082,
       "char_count_zh": 16984,
+      "char_count_zh_modern": 18160,
+      "has_modern": true,
       "paragraph_count": 135,
       "note_count": 7,
       "translated": true
@@ -180,6 +212,8 @@
       "title_zh": "死寂之境",
       "word_count_en": 8228,
       "char_count_zh": 11288,
+      "char_count_zh_modern": 12169,
+      "has_modern": true,
       "paragraph_count": 84,
       "note_count": 7,
       "translated": true
@@ -191,6 +225,8 @@
       "title_zh": "缱绻岁月",
       "word_count_en": 1975,
       "char_count_zh": 2757,
+      "char_count_zh_modern": 2981,
+      "has_modern": true,
       "paragraph_count": 23,
       "note_count": 3,
       "translated": true

@@ -1,7 +1,6 @@
 import html
 import json
 import re
-import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,8 +10,11 @@ ZH_DIR = PROJECT_DIR / "corpus" / "zh"
 DOWNLOADS_DIR = PROJECT_DIR / "docs" / "downloads"
 DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
-BOOK_UUID_ZH = "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180001"
-BOOK_UUID_BI = "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180002"
+BOOK_UUIDS = {
+    "classical": "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180001",
+    "bilingual": "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180002",
+    "modern": "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180003",
+}
 
 EPUB_CSS = """@charset "UTF-8";
 body {
@@ -112,7 +114,9 @@ p.para-en {
 }
 """
 
-COVER_SVG = """<?xml version="1.0" encoding="UTF-8"?>
+
+def make_cover_svg(subtitle_zh: str) -> str:
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1800" width="1200" height="1800">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
@@ -135,33 +139,28 @@ COVER_SVG = """<?xml version="1.0" encoding="UTF-8"?>
   <rect width="1200" height="1800" fill="url(#earthGlow)"/>
   <rect x="64" y="64" width="1072" height="1672" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.65"/>
   <rect x="82" y="82" width="1036" height="1636" fill="none" stroke="url(#gold)" stroke-width="0.9" opacity="0.38"/>
-  <!-- The Great Redoubt Pyramid -->
   <polygon points="600,690 280,1440 920,1440" fill="#0b0d13" stroke="url(#gold)" stroke-width="2.2" opacity="0.92"/>
   <line x1="600" y1="690" x2="600" y2="1440" stroke="url(#gold)" stroke-width="1" opacity="0.4"/>
-  <!-- Circle of the Earth-Current -->
   <ellipse cx="600" cy="1445" rx="430" ry="44" fill="none" stroke="#60a5fa" stroke-width="2" opacity="0.55"/>
   <ellipse cx="600" cy="1445" rx="470" ry="54" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.35"/>
-  <!-- Apex Beacon -->
   <circle cx="600" cy="686" r="6" fill="#fde68a"/>
   <circle cx="600" cy="686" r="26" fill="none" stroke="#fde68a" stroke-width="1" opacity="0.45"/>
-  <!-- Typography -->
   <text x="600" y="250" text-anchor="middle" fill="#a8a29e" font-family="Georgia, serif" font-size="24" letter-spacing="10">WILLIAM HOPE HODGSON · 1912</text>
   <text x="600" y="420" text-anchor="middle" fill="url(#gold)" font-family="Songti SC, Noto Serif CJK SC, SimSun, serif" font-size="118" font-weight="bold" letter-spacing="28">夜之地</text>
   <text x="600" y="510" text-anchor="middle" fill="#e7e5e4" font-family="Georgia, serif" font-size="36" letter-spacing="14">THE NIGHT LAND</text>
-  <text x="600" y="1600" text-anchor="middle" fill="#d6d3d1" font-family="Songti SC, Noto Serif CJK SC, serif" font-size="28" letter-spacing="8">中文精校珍藏译本</text>
+  <text x="600" y="1600" text-anchor="middle" fill="#d6d3d1" font-family="Songti SC, Noto Serif CJK SC, serif" font-size="28" letter-spacing="8">{html.escape(subtitle_zh)}</text>
 </svg>
 """
 
 
 def format_inline_markup(text: str) -> str:
     escaped = html.escape(text)
-    # Convert *italic* to <em>italic</em>
     escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
     escaped = escaped.replace("\n", "<br/>")
     return escaped
 
 
-def render_chapter_xhtml(doc: dict, bilingual: bool) -> str:
+def render_chapter_xhtml(doc: dict, edition: str) -> str:
     ch = doc["chapter"]
     title_zh = html.escape(doc["title_zh"])
     title_en = html.escape(doc["title_en"])
@@ -180,20 +179,35 @@ def render_chapter_xhtml(doc: dict, bilingual: bool) -> str:
     for idx, p in enumerate(paras):
         if idx == 0 and p["en"].strip().lower() == doc["title_en"].strip().lower():
             continue
-        is_poem = "\n\n" in p["en"] or p["zh"].count("\n") >= 3
-        zh_html = format_inline_markup(p["zh"])
-        if bilingual:
+        target_zh = (
+            p.get("zh_modern") or p["zh"]
+            if edition in ("modern", "bilingual")
+            else p["zh"]
+        )
+        is_poem = ("\n\n" in p["en"] and len(p["en"].splitlines()) >= 6) or target_zh.count("\n") >= 4
+        if not is_poem and "\n\n" in target_zh:
+            sub_segments = [format_inline_markup(seg.strip()) for seg in re.split(r"\n{2,}", target_zh) if seg.strip()]
+        else:
+            sub_segments = None
+        zh_html = format_inline_markup(target_zh)
+        if edition == "bilingual":
             en_html = format_inline_markup(p["en"])
             body_parts.append('  <div class="bi-pair">')
             body_parts.append(f'    <p class="para-en">{en_html}</p>')
             if is_poem:
                 body_parts.append(f'    <blockquote class="epigraph-zh">{zh_html}</blockquote>')
+            elif sub_segments:
+                for seg_html in sub_segments:
+                    body_parts.append(f'    <p class="para-zh">{seg_html}</p>')
             else:
                 body_parts.append(f'    <p class="para-zh">{zh_html}</p>')
             body_parts.append("  </div>")
         else:
             if is_poem:
                 body_parts.append(f'  <blockquote class="epigraph-zh">{zh_html}</blockquote>')
+            elif sub_segments:
+                for seg_html in sub_segments:
+                    body_parts.append(f'  <p class="para-zh">{seg_html}</p>')
             else:
                 body_parts.append(f'  <p class="para-zh">{zh_html}</p>')
 
@@ -225,17 +239,13 @@ def render_chapter_xhtml(doc: dict, bilingual: bool) -> str:
 """
 
 
-def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
-    book_uuid = BOOK_UUID_BI if bilingual else BOOK_UUID_ZH
-    edition_label = "中英双语平行珍藏版" if bilingual else "中文精校珍藏全译本"
+def build_epub_package(chapters: list[dict], out_path: Path, edition: str, edition_label: str):
+    book_uuid = BOOK_UUIDS[edition]
     book_title = f"夜之地（{edition_label}）"
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        # 1. mimetype MUST be first and uncompressed
         zf.writestr("mimetype", "application/epub+zip", compress_type=zipfile.ZIP_STORED)
-
-        # 2. META-INF/container.xml
         zf.writestr(
             "META-INF/container.xml",
             """<?xml version="1.0" encoding="UTF-8"?>
@@ -246,10 +256,8 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
 </container>
 """,
         )
-
-        # 3. Styles & Cover
         zf.writestr("OEBPS/styles/book.css", EPUB_CSS)
-        zf.writestr("OEBPS/images/cover.svg", COVER_SVG)
+        zf.writestr("OEBPS/images/cover.svg", make_cover_svg(edition_label))
         zf.writestr(
             "OEBPS/text/cover.xhtml",
             """<?xml version="1.0" encoding="UTF-8"?>
@@ -261,7 +269,12 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
 """,
         )
 
-        total_chars = sum(c["char_count_zh"] for c in chapters)
+        total_chars = sum(
+            c.get("char_count_zh_modern") or c["char_count_zh"]
+            if edition == "modern"
+            else c["char_count_zh"]
+            for c in chapters
+        )
         total_words = sum(c["word_count_en"] for c in chapters)
         zf.writestr(
             "OEBPS/text/titlepage.xhtml",
@@ -271,9 +284,9 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
 <head><meta charset="UTF-8"/><title>{html.escape(book_title)}</title><link rel="stylesheet" type="text/css" href="../styles/book.css"/></head>
 <body>
   <h1 class="book-title">夜 之 地</h1>
-  <p class="book-subtitle">THE NIGHT LAND (1912) · {edition_label}</p>
+  <p class="book-subtitle">THE NIGHT LAND (1912) · {html.escape(edition_label)}</p>
   <p class="book-author">〔英〕威廉·霍普·霍奇森（William Hope Hodgson） 著</p>
-  <p class="book-subtitle" style="margin-top:3em;font-size:0.88em;">已收录 {len(chapters)} 章 · 英文原著 {total_words:,} 词 · 中文精译 {total_chars:,} 字<br/>基于 Standard Ebooks (CC0 Public Domain) 权威底本双审精译</p>
+  <p class="book-subtitle" style="margin-top:3em;font-size:0.88em;">收录 {len(chapters)} 章 · 英文原著 {total_words:,} 词 · 中文 {total_chars:,} 字<br/>基于 Standard Ebooks (CC0 Public Domain) 权威底本双审精译</p>
 </body>
 </html>
 """,
@@ -297,7 +310,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
             ch = cdoc["chapter"]
             fname = f"chapter-{ch:02d}.xhtml"
             item_id = f"ch{ch:02d}"
-            zf.writestr(f"OEBPS/text/{fname}", render_chapter_xhtml(cdoc, bilingual=bilingual))
+            zf.writestr(f"OEBPS/text/{fname}", render_chapter_xhtml(cdoc, edition=edition))
             manifest_items.append(
                 f'<item id="{item_id}" href="text/{fname}" media-type="application/xhtml+xml"/>'
             )
@@ -306,7 +319,9 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
                 f'      <li><a href="text/{fname}">第 {ch} 章　{html.escape(cdoc["title_zh"])}（{html.escape(cdoc["title_en"])}）</a></li>'
             )
 
-        nav_xhtml = f"""<?xml version="1.0" encoding="UTF-8"?>
+        zf.writestr(
+            "OEBPS/nav.xhtml",
+            f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="zh-CN">
 <head><meta charset="UTF-8"/><title>目录</title><link rel="stylesheet" type="text/css" href="styles/book.css"/></head>
@@ -319,10 +334,12 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
   </nav>
 </body>
 </html>
-"""
-        zf.writestr("OEBPS/nav.xhtml", nav_xhtml)
+""",
+        )
 
-        opf = f"""<?xml version="1.0" encoding="UTF-8"?>
+        zf.writestr(
+            "OEBPS/content.opf",
+            f"""<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="zh-CN">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="pub-id">{book_uuid}</dc:identifier>
@@ -330,7 +347,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
     <dc:creator>William Hope Hodgson（威廉·霍普·霍奇森）</dc:creator>
     <dc:language>zh-CN</dc:language>
     <dc:rights>Public Domain / CC0 1.0</dc:rights>
-    <dc:description>威廉·霍普·霍奇森 1912 年宇宙恐怖与垂死地球开山巨著《夜之地》（The Night Land）中文文学精校译本。</dc:description>
+    <dc:description>威廉·霍普·霍奇森 1912 年宇宙恐怖与垂死地球开山巨著《夜之地》（The Night Land）中文文学精校译本（{html.escape(edition_label)}）。</dc:description>
     <meta property="dcterms:modified">{now_iso}</meta>
   </metadata>
   <manifest>
@@ -340,19 +357,20 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool):
     {chr(10) + "    ".join(spine_items)}
   </spine>
 </package>
-"""
-        zf.writestr("OEBPS/content.opf", opf)
+""",
+        )
 
     print(f"[EPUB OK] {out_path.name} ({out_path.stat().st_size:,} bytes, {len(chapters)} chapters)")
 
 
 def main():
     ch_files = sorted(ZH_DIR.glob("chapter-*.json"))
-    if not ch_files:
-        raise RuntimeError("No assembled chapters in corpus/zh yet!")
     chapters = [json.loads(p.read_text(encoding="utf-8")) for p in ch_files]
-    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-zh.epub", bilingual=False)
-    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-bilingual.epub", bilingual=True)
+    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-zh.epub", "classical", "古雅史诗珍藏全译本")
+    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-bilingual.epub", "bilingual", "中英双语平行珍藏版")
+    modern_ready = [c for c in chapters if c.get("has_modern")]
+    if modern_ready:
+        build_epub_package(modern_ready, DOWNLOADS_DIR / "the-night-land-zh-modern.epub", "modern", "现代流畅白话全译本")
 
 
 if __name__ == "__main__":

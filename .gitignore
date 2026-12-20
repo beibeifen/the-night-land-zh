@@ -1,6 +1,8 @@
 corpus/chunks/
 corpus/drafts/
 corpus/zh_chunks/
+corpus/modern_drafts/
+corpus/zh_modern_chunks/
 __pycache__/
 *.pyc
 .DS_Store

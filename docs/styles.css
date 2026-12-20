@@ -214,7 +214,11 @@ body {
 .epub-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
+}
+
+.epub-buttons.epub-buttons-3 {
+  grid-template-columns: 1fr 1fr 1fr;
 }
 
 .btn-epub {
@@ -315,26 +319,42 @@ body {
   background: var(--bg-pill);
 }
 
-.mode-btn {
+.mode-btn,
+.reg-btn {
   border: none;
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 12.5px;
-  padding: 4px 13px;
+  font-size: 12px;
+  padding: 4px 11px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.18s ease;
 }
 
-.mode-btn:hover {
+.mode-btn:hover,
+.reg-btn:hover {
   color: var(--text-heading);
 }
 
-.mode-btn.active {
+.mode-btn.active,
+.reg-btn.active {
   background: var(--pill-active-bg);
   color: var(--pill-active-fg);
   font-weight: 600;
+}
+
+.reg-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.edition-caption {
+  margin: 14px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--accent-muted);
 }
 
 .font-controls {
@@ -453,6 +473,16 @@ body {
   letter-spacing: 0.02em;
 }
 
+.para-zh .sub-para + .sub-para {
+  display: block;
+  margin-top: 0.72em;
+}
+
+.book-canvas[data-mode="zh"] .para-zh .sub-para {
+  display: block;
+  text-indent: 2em;
+}
+
 .para-poem {
   font-style: italic;
   padding-left: 16px;
@@ -536,6 +566,27 @@ body {
   margin: 0;
 }
 
+.para-classical-col {
+  display: none;
+  font-size: calc(var(--font-size-zh) - 0.5px);
+  line-height: 1.94;
+  color: var(--text-en);
+  margin: 0;
+  text-align: justify;
+  letter-spacing: 0.02em;
+}
+
+/* Dual-Chinese Mode (Left: Classical Epic | Right: Modern Baihua) */
+.book-canvas[data-mode="dual_zh"] .para-row {
+  grid-template-columns: 58px minmax(0, 1fr) 1px minmax(0, 1fr) 220px;
+}
+.book-canvas[data-mode="dual_zh"] .para-en {
+  display: none;
+}
+.book-canvas[data-mode="dual_zh"] .para-classical-col {
+  display: block;
+}
+
 /* Single-Column Modes (Pure Chinese / Pure Original) */
 .book-canvas[data-mode="zh"] .para-row {
   grid-template-columns: 64px minmax(0, 680px) 230px;
@@ -548,7 +599,17 @@ body {
 .book-canvas[data-mode="zh"] .para-zh {
   text-indent: 2em;
 }
-.book-canvas[data-mode="zh"] .para-zh.para-poem {
+.book-canvas[data-mode="zh"] .para-zh.para-zh .sub-para + .sub-para {
+  display: block;
+  margin-top: 0.72em;
+}
+
+.book-canvas[data-mode="zh"] .para-zh .sub-para {
+  display: block;
+  text-indent: 2em;
+}
+
+.para-poem {
   text-indent: 0;
 }
 

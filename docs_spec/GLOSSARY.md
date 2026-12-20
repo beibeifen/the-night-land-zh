@@ -14,7 +14,7 @@
 - **Our Youths**：我堡青年子弟
 - **The Prepared**（专指堡中受过完备灵觉与武艺锤炼、敢于涉足永夜的勇士）：**受训壮士 / 精锐勇士**
 - **The Hundred Thousand**（第十六章倾巢出城迎救的军阵）：**十万勇士 / 十万精兵**
-- **Guardian / Sir Alfred Jarles (Sir Jarles) / Nurse / The Hall / The Court**（第一章与第十七章庄园人物与居所）：**监护长辈 / 阿尔弗雷德·贾尔斯爵士（贾尔斯爵士） / 嬷嬷（乳母） / 庄园主宅 / 庭院（若指王室朝廷 the Court 则译“宫廷”）**
+- **Guardian / Sir Alfred Jarles (Sir Jarles) / Nurse / The Hall / The Court**（第一章与第十七章庄园人物与居所）：**监护人（古雅版亦可用“监护长辈”） / 阿尔弗雷德·贾尔斯爵士（贾尔斯爵士） / 嬷嬷（乳母） / 庄园主宅 / 庭院（若指王室朝廷 the Court 则译“宫廷”）**
 - **Aiswaufus**（大堡垒远古诗人）：**艾斯沃普思**
 
 ## 二、两大金字塔堡垒与内部设施

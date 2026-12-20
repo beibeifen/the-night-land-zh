@@ -11,10 +11,12 @@
 
   const state = {
     manifest: null,
+    currentDoc: null,
     glossary: [],
     aliasMap: new Map(),
     sortedAliases: [],
     currentChapter: Number(localStorage.getItem("nl_chapter") || 1),
+    register: localStorage.getItem("nl_register") || "modern",
     mode: localStorage.getItem("nl_mode") || "parallel",
     theme: localStorage.getItem("nl_theme") || "obsidian",
     fontScale: Number(localStorage.getItem("nl_font_scale") || 0),
@@ -29,6 +31,7 @@
     bookCharCount: document.getElementById("bookCharCount"),
     btnToggleSpine: document.getElementById("btnToggleSpine"),
     headBreadcrumb: document.getElementById("headBreadcrumb"),
+    regBtns: Array.from(document.querySelectorAll(".reg-btn")),
     modeBtns: Array.from(document.querySelectorAll(".mode-btn")),
     btnThemeToggle: document.getElementById("btnThemeToggle"),
     btnFontDec: document.getElementById("btnFontDec"),
@@ -42,6 +45,7 @@
     chapterRoman: document.getElementById("chapterRoman"),
     chapterTitleZh: document.getElementById("chapterTitleZh"),
     chapterTitleEn: document.getElementById("chapterTitleEn"),
+    editionCaption: document.getElementById("editionCaption"),
     spreadRows: document.getElementById("spreadRows"),
     btnPrevChapter: document.getElementById("btnPrevChapter"),
     btnNextChapter: document.getElementById("btnNextChapter"),
@@ -62,6 +66,21 @@
     els.btnThemeToggle.textContent = theme === "obsidian" ? "☀ 棉纸" : "☾ 永夜";
   }
 
+  function updateEditionCaption() {
+    if (!state.currentDoc) return;
+    const hasMod = Boolean(state.currentDoc.has_modern);
+    if (state.mode === "dual_zh") {
+      els.editionCaption.textContent = hasMod
+        ? "左栏：古雅史诗珍藏版  ‖  右栏：现代流畅白话版"
+        : "本章现代白话版正在精铸中，当前显示古雅史诗版";
+    } else if (state.mode === "en") {
+      els.editionCaption.textContent = "1912 Standard Ebooks 英文校勘底本";
+    } else {
+      const effectiveReg = state.register === "modern" && hasMod ? "现代流畅白话版" : "古雅史诗珍藏版";
+      els.editionCaption.textContent = `当前中文译风：${effectiveReg}`;
+    }
+  }
+
   function applyMode(mode) {
     state.mode = mode;
     els.bookCanvas.setAttribute("data-mode", mode);
@@ -69,6 +88,19 @@
     els.modeBtns.forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === mode);
     });
+    updateEditionCaption();
+  }
+
+  function applyRegister(reg, rerender = true) {
+    state.register = reg;
+    localStorage.setItem("nl_register", reg);
+    els.regBtns.forEach((b) => {
+      b.classList.toggle("active", b.dataset.reg === reg);
+    });
+    if (rerender && state.currentDoc) {
+      renderCurrentChapterRows();
+    }
+    updateEditionCaption();
   }
 
   function applyFontScale(delta) {
@@ -98,22 +130,20 @@
         }
       }
     }
-    // Longest alias first so "西北守望巨灵" matches before "守望巨灵"
     state.sortedAliases = aliases.sort((a, b) => b.length - a.length);
   }
 
-  function formatEnglishHtml(raw) {
+  function formatPlainMarkup(raw) {
     let html = escapeHtml(raw);
     html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
     html = html.replace(/\n+/g, "<br/>");
     return html;
   }
 
-  function formatChineseWithGlossary(raw) {
+  function formatChineseWithGlossary(raw, isPoem = false) {
     let html = escapeHtml(raw);
     html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-    // Highlight at most 2 distinct canonical terms per paragraph for typographic restraint
     const matchedEntries = [];
     const tokens = [];
 
@@ -136,7 +166,14 @@
     for (const tk of tokens) {
       html = html.replace(tk.placeholder, tk.replacement);
     }
-    html = html.replace(/\n+/g, "<br/>");
+    if (!isPoem && /\n{2,}/.test(html)) {
+      html = html
+        .split(/\n{2,}/)
+        .map((seg) => `<span class="sub-para">${seg.replace(/\n/g, "<br/>")}</span>`)
+        .join("");
+    } else {
+      html = html.replace(/\n+/g, "<br/>");
+    }
     return { html, firstEntry: matchedEntries[0] || null };
   }
 
@@ -153,20 +190,26 @@
   function renderToc() {
     if (!state.manifest) return;
     const chapters = state.manifest.chapters;
-    const doneChapters = chapters.filter((c) => c.translated);
+    const modCount = state.manifest.modern_chapters_count || 0;
     const pct = Math.round((state.manifest.translated_words_en / state.manifest.total_words_en) * 100);
     els.bookProgressFill.style.width = `${pct}%`;
-    els.bookProgressLabel.textContent = `已精译 ${doneChapters.length}/${chapters.length} 章 (${pct}%)`;
-    els.bookCharCount.textContent = `${(state.manifest.total_chars_zh || 0).toLocaleString()} 字`;
+
+    if (modCount === chapters.length) {
+      const dualTotal = (state.manifest.total_chars_zh || 0) + (state.manifest.total_chars_zh_modern || 0);
+      els.bookProgressLabel.textContent = `双译本全 17 章 (100%)`;
+      els.bookCharCount.textContent = `共 ${dualTotal.toLocaleString()} 字`;
+    } else if (modCount > 0) {
+      els.bookProgressLabel.textContent = `古雅全17章 · 白话 ${modCount}/17章`;
+      els.bookCharCount.textContent = `${(state.manifest.total_chars_zh || 0).toLocaleString()} 字`;
+    } else {
+      els.bookProgressLabel.textContent = `已精译 17/17 章 (${pct}%)`;
+      els.bookCharCount.textContent = `${(state.manifest.total_chars_zh || 0).toLocaleString()} 字`;
+    }
 
     els.tocList.innerHTML = chapters
       .map((ch) => {
         const isActive = ch.chapter === state.currentChapter;
-        const cls = [
-          "toc-item",
-          isActive ? "active" : "",
-          !ch.translated ? "pending" : "",
-        ]
+        const cls = ["toc-item", isActive ? "active" : "", !ch.translated ? "pending" : ""]
           .filter(Boolean)
           .join(" ");
         return `
@@ -179,30 +222,24 @@
       .join("");
 
     els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetCh = Number(btn.dataset.ch);
-        loadChapter(targetCh, true);
-      });
+      btn.addEventListener("click", () => loadChapter(Number(btn.dataset.ch), true));
     });
   }
 
-  async function loadChapter(chNum, scrollTop = false) {
-    const chMeta = state.manifest.chapters.find((c) => c.chapter === chNum);
-    if (!chMeta || !chMeta.translated) return;
+  function renderCurrentChapterRows() {
+    const doc = state.currentDoc;
+    if (!doc) return;
 
-    state.currentChapter = chNum;
-    localStorage.setItem("nl_chapter", String(chNum));
-    renderToc();
-
+    const chNum = doc.chapter;
     const pad = String(chNum).padStart(2, "0");
-    const res = await fetch(`./data/chapter-${pad}.json`);
-    const doc = await res.json();
+    const hasMod = Boolean(doc.has_modern);
 
-    const roman = ROMAN_NUMERALS[chNum] || String(chNum);
-    els.chapterRoman.textContent = roman;
-    els.chapterTitleZh.textContent = doc.title_zh;
-    els.chapterTitleEn.textContent = doc.title_en;
-    els.headBreadcrumb.textContent = `CHAPTER ${roman} · 第${CN_NUMERALS[chNum]}章 · ${doc.title_zh} / ${doc.title_en.toUpperCase()}`;
+    // Enable/disable modern pill based on availability
+    const modBtn = els.regBtns.find((b) => b.dataset.reg === "modern");
+    if (modBtn) {
+      modBtn.disabled = !hasMod;
+      modBtn.title = hasMod ? "自然好读的现代小说白话译本" : "本章现代白话版正在后台生成中";
+    }
 
     const notesByPara = new Map();
     for (const n of doc.notes || []) {
@@ -222,9 +259,17 @@
       }
       visibleIdx += 1;
       const numLabel = `${pad}.${String(visibleIdx).padStart(2, "0")}`;
-      const isPoem = p.en.includes("\n\n") || (p.zh.match(/\n/g) || []).length >= 3;
-      const enHtml = formatEnglishHtml(p.en);
-      const { html: zhInnerHtml, firstEntry } = formatChineseWithGlossary(p.zh);
+
+      const useModernRight =
+        state.mode === "dual_zh"
+          ? hasMod
+          : state.register === "modern" && hasMod;
+
+      const activeZhRaw = useModernRight && p.zh_modern ? p.zh_modern : p.zh;
+      const isPoem = (p.en.includes("\n\n") && p.en.split("\n").length >= 6) || (activeZhRaw.match(/\n/g) || []).length >= 4;
+      const enHtml = formatPlainMarkup(p.en);
+      const classicalColHtml = formatPlainMarkup(p.zh);
+      const { html: zhInnerHtml, firstEntry } = formatChineseWithGlossary(activeZhRaw, isPoem);
       const note = notesByPara.get(p.id);
 
       let defaultMarginHtml = "";
@@ -234,7 +279,6 @@
         zhFinalHtml += `<span class="note-badge" data-note-para="${escapeHtml(p.id)}" title="查看译注">译注</span>`;
         defaultMarginHtml = createMarginCardHtml("译者笺注 · NOTE", note.term || "典故与设定", note.note);
       } else if (firstEntry && autoShownGlossaryCount < 3 && visibleIdx <= 18) {
-        // Pre-populate up to 3 tasteful archival margin cards in the opening spread (like the design sheet)
         defaultMarginHtml = createMarginCardHtml(
           `专名注 · ${firstEntry.en}`,
           firstEntry.zh,
@@ -247,6 +291,7 @@
         <article class="para-row" id="${escapeHtml(p.id)}" data-para="${escapeHtml(p.id)}">
           <div class="para-num">${numLabel}</div>
           <p class="para-en ${isPoem ? "para-poem" : ""}">${enHtml}</p>
+          <p class="para-classical-col ${isPoem ? "para-poem" : ""}">${classicalColHtml}</p>
           <div class="center-hairline" aria-hidden="true"></div>
           <p class="para-zh ${isPoem ? "para-poem" : ""}">${zhFinalHtml}</p>
           <aside class="margin-slot">${defaultMarginHtml}</aside>
@@ -256,12 +301,10 @@
 
     els.spreadRows.innerHTML = rowsHtml.join("");
 
-    // Bind inline glossary clicks/hovers to display archival margin card in that row
     els.spreadRows.querySelectorAll(".glossary-term").forEach((span) => {
       const showTermCard = (ev) => {
         ev.stopPropagation();
-        const alias = span.dataset.term;
-        const entry = state.aliasMap.get(alias);
+        const entry = state.aliasMap.get(span.dataset.term);
         if (!entry) return;
         const row = span.closest(".para-row");
         if (!row) return;
@@ -276,12 +319,10 @@
       span.addEventListener("mouseenter", showTermCard);
     });
 
-    // Bind translator note badges so clicking/hovering restores the note card
     els.spreadRows.querySelectorAll(".note-badge").forEach((badge) => {
       const showNoteCard = (ev) => {
         ev.stopPropagation();
-        const pid = badge.dataset.notePara;
-        const note = notesByPara.get(pid);
+        const note = notesByPara.get(badge.dataset.notePara);
         if (!note) return;
         const row = badge.closest(".para-row");
         const slot = row && row.querySelector(".margin-slot");
@@ -293,7 +334,30 @@
       badge.addEventListener("mouseenter", showNoteCard);
     });
 
-    // Update bottom pager buttons
+    updateEditionCaption();
+  }
+
+  async function loadChapter(chNum, scrollTop = false) {
+    const chMeta = state.manifest.chapters.find((c) => c.chapter === chNum);
+    if (!chMeta || !chMeta.translated) return;
+
+    state.currentChapter = chNum;
+    localStorage.setItem("nl_chapter", String(chNum));
+    renderToc();
+
+    const pad = String(chNum).padStart(2, "0");
+    const res = await fetch(`./data/chapter-${pad}.json?t=${Date.now()}`);
+    const doc = await res.json();
+    state.currentDoc = doc;
+
+    const roman = ROMAN_NUMERALS[chNum] || String(chNum);
+    els.chapterRoman.textContent = roman;
+    els.chapterTitleZh.textContent = doc.title_zh;
+    els.chapterTitleEn.textContent = doc.title_en;
+    els.headBreadcrumb.textContent = `CHAPTER ${roman} · 第${CN_NUMERALS[chNum]}章 · ${doc.title_zh}`;
+
+    renderCurrentChapterRows();
+
     const prevMeta = state.manifest.chapters.find((c) => c.chapter === chNum - 1 && c.translated);
     const nextMeta = state.manifest.chapters.find((c) => c.chapter === chNum + 1 && c.translated);
     els.btnPrevChapter.disabled = !prevMeta;
@@ -353,6 +417,10 @@
       applySpineState();
     });
 
+    els.regBtns.forEach((btn) => {
+      btn.addEventListener("click", () => applyRegister(btn.dataset.reg, true));
+    });
+
     els.modeBtns.forEach((btn) => {
       btn.addEventListener("click", () => applyMode(btn.dataset.mode));
     });
@@ -401,20 +469,20 @@
 
   async function init() {
     applyTheme(state.theme);
+    applyRegister(state.register, false);
     applyMode(state.mode);
     applyFontScale(0);
     applySpineState();
     bindEvents();
 
     const [manifestRes, glossaryRes] = await Promise.all([
-      fetch("./data/manifest.json"),
+      fetch(`./data/manifest.json?t=${Date.now()}`),
       fetch("./data/glossary.json"),
     ]);
     state.manifest = await manifestRes.json();
     const glossaryData = await glossaryRes.json();
     buildGlossaryIndex(glossaryData);
 
-    // Ensure initial chapter is one that is translated
     const requested = state.manifest.chapters.find(
       (c) => c.chapter === state.currentChapter && c.translated
     );
