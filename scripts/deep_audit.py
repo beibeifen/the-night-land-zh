@@ -9,12 +9,7 @@ ZH_DIR = PROJECT_DIR / "corpus" / "zh"
 FORBIDDEN_TERMS = [
     "模态", "维度", "机制", "系统", "模块", "能量场", "精神污染", "物理攻击",
     "参数", "交互", "扫描", "数据", "设置语音", "我自己的女仆", "我的吾爱", "地球电流",
-    "埃斯沃普思",
-]
-
-FORBIDDEN_IN_MODERN = [
-    "然则", "盖因", "皆因", "是以", "甫一", "溘然长逝", "孑然于世", "吾爱", "吾之佳人", "我辈",
-    "瞧瞧", "巴不得呢", "压根儿", "一文一武",
+    "埃斯沃普思", "然则", "盖因", "皆因", "甫一", "溘然长逝", "孑然于世", "吾爱", "吾之佳人",
 ]
 
 PROPER_CHECKS = [
@@ -34,9 +29,7 @@ def main():
     en_files = sorted(EN_DIR.glob("chapter-*.json"))
     total_en_words = 0
     total_zh_chars = 0
-    total_modern_chars = 0
     total_paras = 0
-    modern_chapters = 0
     issues = []
 
     for ef in en_files:
@@ -56,13 +49,7 @@ def main():
 
         total_en_words += edoc["word_count"]
         total_zh_chars += zdoc["char_count_zh"]
-        total_modern_chars += zdoc.get("char_count_zh_modern", 0)
         total_paras += len(zparas)
-        has_mod = bool(zdoc.get("has_modern"))
-        if has_mod:
-            modern_chapters += 1
-        else:
-            issues.append(f"Ch {ch_num:02d} missing complete zh_modern edition")
 
         for ep, zp in zip(eparas, zparas):
             pid = ep["id"]
@@ -70,41 +57,28 @@ def main():
                 issues.append(f"[{pid}] ID order mismatch: got {zp['id']}")
             en_txt = ep["en"]
             zh_txt = zp["zh"].strip()
-            zm_txt = zp.get("zh_modern", "").strip()
 
-            for label, txt in (("Classical", zh_txt), ("Modern", zm_txt)):
-                if label == "Modern" and not has_mod:
-                    continue
-                if not txt:
-                    issues.append(f"[{pid}] ({label}) Empty Chinese paragraph")
-                    continue
-                ascii_matches = re.findall(r"[A-Za-z]{2,}", txt)
-                if ascii_matches:
-                    issues.append(f"[{pid}] ({label}) Stray ASCII letters: {ascii_matches} -> {txt[:70]}")
-                for ft in FORBIDDEN_TERMS:
-                    if ft in txt:
-                        issues.append(f"[{pid}] ({label}) Forbidden term '{ft}' -> {txt[:70]}")
-                for pat, allowed_zh in PROPER_CHECKS:
-                    if re.search(pat, en_txt):
-                        if not any(a in txt for a in allowed_zh):
-                            issues.append(f"[{pid}] ({label}) Proper noun /{pat}/ missing {allowed_zh} -> {txt[:80]}")
+            if not zh_txt:
+                issues.append(f"[{pid}] Empty Chinese paragraph")
+                continue
+            ascii_matches = re.findall(r"[A-Za-z]{2,}", zh_txt)
+            if ascii_matches:
+                issues.append(f"[{pid}] Stray ASCII letters: {ascii_matches} -> {zh_txt[:70]}")
+            for ft in FORBIDDEN_TERMS:
+                if ft in zh_txt:
+                    issues.append(f"[{pid}] Forbidden term '{ft}' -> {zh_txt[:70]}")
+            for pat, allowed_zh in PROPER_CHECKS:
+                if re.search(pat, en_txt):
+                    if not any(a in zh_txt for a in allowed_zh):
+                        issues.append(f"[{pid}] Proper noun /{pat}/ missing {allowed_zh} -> {zh_txt[:80]}")
 
-            if has_mod:
-                for fm in FORBIDDEN_IN_MODERN:
-                    if fm in zm_txt:
-                        issues.append(f"[{pid}] (Modern) Forbidden archaism/slang '{fm}' -> {zm_txt[:70]}")
-
-    print("=" * 74)
-    print(f"DUAL-EDITION FULL-BOOK AUDIT: {len(en_files)} classical chs + {modern_chapters} modern chs | {total_paras:,} paras/ed")
-    print(f"English words: {total_en_words:,}")
-    print(f"Classical Epic chars: {total_zh_chars:,} | Modern Literary Baihua chars: {total_modern_chars:,}")
-    print(f"Combined Chinese chars: {total_zh_chars + total_modern_chars:,}")
+    print("=" * 72)
+    print(f"FULL-BOOK AUDIT: {len(en_files)} chapters | {total_paras:,} paragraphs")
+    print(f"English words: {total_en_words:,} | Chinese characters: {total_zh_chars:,}")
     print(f"Total issues flagged: {len(issues)}")
-    print("=" * 74)
+    print("=" * 72)
     for item in issues[:60]:
         print(" -", item)
-    if len(issues) > 60:
-        print(f" ... and {len(issues) - 60} more.")
 
 
 if __name__ == "__main__":

@@ -9,15 +9,14 @@
     "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七"
   ];
 
+  const rawSavedMode = localStorage.getItem("nl_mode") || "parallel";
   const state = {
     manifest: null,
-    currentDoc: null,
     glossary: [],
     aliasMap: new Map(),
     sortedAliases: [],
     currentChapter: Number(localStorage.getItem("nl_chapter") || 1),
-    register: localStorage.getItem("nl_register") || "modern",
-    mode: localStorage.getItem("nl_mode") || "parallel",
+    mode: ["parallel", "zh", "en"].includes(rawSavedMode) ? rawSavedMode : "parallel",
     theme: localStorage.getItem("nl_theme") || "obsidian",
     fontScale: Number(localStorage.getItem("nl_font_scale") || 0),
     spineCollapsed: localStorage.getItem("nl_spine_collapsed") === "1",
@@ -31,7 +30,6 @@
     bookCharCount: document.getElementById("bookCharCount"),
     btnToggleSpine: document.getElementById("btnToggleSpine"),
     headBreadcrumb: document.getElementById("headBreadcrumb"),
-    regBtns: Array.from(document.querySelectorAll(".reg-btn")),
     modeBtns: Array.from(document.querySelectorAll(".mode-btn")),
     btnThemeToggle: document.getElementById("btnThemeToggle"),
     btnFontDec: document.getElementById("btnFontDec"),
@@ -45,7 +43,6 @@
     chapterRoman: document.getElementById("chapterRoman"),
     chapterTitleZh: document.getElementById("chapterTitleZh"),
     chapterTitleEn: document.getElementById("chapterTitleEn"),
-    editionCaption: document.getElementById("editionCaption"),
     spreadRows: document.getElementById("spreadRows"),
     btnPrevChapter: document.getElementById("btnPrevChapter"),
     btnNextChapter: document.getElementById("btnNextChapter"),
@@ -66,21 +63,6 @@
     els.btnThemeToggle.textContent = theme === "obsidian" ? "☀ 棉纸" : "☾ 永夜";
   }
 
-  function updateEditionCaption() {
-    if (!state.currentDoc) return;
-    const hasMod = Boolean(state.currentDoc.has_modern);
-    if (state.mode === "dual_zh") {
-      els.editionCaption.textContent = hasMod
-        ? "左栏：古雅史诗珍藏版  ‖  右栏：现代流畅白话版"
-        : "本章现代白话版正在精铸中，当前显示古雅史诗版";
-    } else if (state.mode === "en") {
-      els.editionCaption.textContent = "1912 Standard Ebooks 英文校勘底本";
-    } else {
-      const effectiveReg = state.register === "modern" && hasMod ? "现代流畅白话版" : "古雅史诗珍藏版";
-      els.editionCaption.textContent = `当前中文译风：${effectiveReg}`;
-    }
-  }
-
   function applyMode(mode) {
     state.mode = mode;
     els.bookCanvas.setAttribute("data-mode", mode);
@@ -88,19 +70,6 @@
     els.modeBtns.forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === mode);
     });
-    updateEditionCaption();
-  }
-
-  function applyRegister(reg, rerender = true) {
-    state.register = reg;
-    localStorage.setItem("nl_register", reg);
-    els.regBtns.forEach((b) => {
-      b.classList.toggle("active", b.dataset.reg === reg);
-    });
-    if (rerender && state.currentDoc) {
-      renderCurrentChapterRows();
-    }
-    updateEditionCaption();
   }
 
   function applyFontScale(delta) {
@@ -166,6 +135,7 @@
     for (const tk of tokens) {
       html = html.replace(tk.placeholder, tk.replacement);
     }
+
     if (!isPoem && /\n{2,}/.test(html)) {
       html = html
         .split(/\n{2,}/)
@@ -190,21 +160,11 @@
   function renderToc() {
     if (!state.manifest) return;
     const chapters = state.manifest.chapters;
-    const modCount = state.manifest.modern_chapters_count || 0;
+    const doneCount = chapters.filter((c) => c.translated).length;
     const pct = Math.round((state.manifest.translated_words_en / state.manifest.total_words_en) * 100);
     els.bookProgressFill.style.width = `${pct}%`;
-
-    if (modCount === chapters.length) {
-      const dualTotal = (state.manifest.total_chars_zh || 0) + (state.manifest.total_chars_zh_modern || 0);
-      els.bookProgressLabel.textContent = `双译本全 17 章 (100%)`;
-      els.bookCharCount.textContent = `共 ${dualTotal.toLocaleString()} 字`;
-    } else if (modCount > 0) {
-      els.bookProgressLabel.textContent = `古雅全17章 · 白话 ${modCount}/17章`;
-      els.bookCharCount.textContent = `${(state.manifest.total_chars_zh || 0).toLocaleString()} 字`;
-    } else {
-      els.bookProgressLabel.textContent = `已精译 17/17 章 (${pct}%)`;
-      els.bookCharCount.textContent = `${(state.manifest.total_chars_zh || 0).toLocaleString()} 字`;
-    }
+    els.bookProgressLabel.textContent = `全 ${doneCount}/${chapters.length} 章 (${pct}%)`;
+    els.bookCharCount.textContent = `${(state.manifest.total_chars_zh || 0).toLocaleString()} 字`;
 
     els.tocList.innerHTML = chapters
       .map((ch) => {
@@ -226,20 +186,23 @@
     });
   }
 
-  function renderCurrentChapterRows() {
-    const doc = state.currentDoc;
-    if (!doc) return;
+  async function loadChapter(chNum, scrollTop = false) {
+    const chMeta = state.manifest.chapters.find((c) => c.chapter === chNum);
+    if (!chMeta || !chMeta.translated) return;
 
-    const chNum = doc.chapter;
+    state.currentChapter = chNum;
+    localStorage.setItem("nl_chapter", String(chNum));
+    renderToc();
+
     const pad = String(chNum).padStart(2, "0");
-    const hasMod = Boolean(doc.has_modern);
+    const res = await fetch(`./data/chapter-${pad}.json?t=${Date.now()}`);
+    const doc = await res.json();
 
-    // Enable/disable modern pill based on availability
-    const modBtn = els.regBtns.find((b) => b.dataset.reg === "modern");
-    if (modBtn) {
-      modBtn.disabled = !hasMod;
-      modBtn.title = hasMod ? "自然好读的现代小说白话译本" : "本章现代白话版正在后台生成中";
-    }
+    const roman = ROMAN_NUMERALS[chNum] || String(chNum);
+    els.chapterRoman.textContent = roman;
+    els.chapterTitleZh.textContent = doc.title_zh;
+    els.chapterTitleEn.textContent = doc.title_en;
+    els.headBreadcrumb.textContent = `CHAPTER ${roman} · 第${CN_NUMERALS[chNum]}章 · ${doc.title_zh} / ${doc.title_en.toUpperCase()}`;
 
     const notesByPara = new Map();
     for (const n of doc.notes || []) {
@@ -259,17 +222,9 @@
       }
       visibleIdx += 1;
       const numLabel = `${pad}.${String(visibleIdx).padStart(2, "0")}`;
-
-      const useModernRight =
-        state.mode === "dual_zh"
-          ? hasMod
-          : state.register === "modern" && hasMod;
-
-      const activeZhRaw = useModernRight && p.zh_modern ? p.zh_modern : p.zh;
-      const isPoem = (p.en.includes("\n\n") && p.en.split("\n").length >= 6) || (activeZhRaw.match(/\n/g) || []).length >= 4;
+      const isPoem = (p.en.includes("\n\n") && p.en.split("\n").length >= 6) || (p.zh.match(/\n/g) || []).length >= 4;
       const enHtml = formatPlainMarkup(p.en);
-      const classicalColHtml = formatPlainMarkup(p.zh);
-      const { html: zhInnerHtml, firstEntry } = formatChineseWithGlossary(activeZhRaw, isPoem);
+      const { html: zhInnerHtml, firstEntry } = formatChineseWithGlossary(p.zh, isPoem);
       const note = notesByPara.get(p.id);
 
       let defaultMarginHtml = "";
@@ -277,10 +232,10 @@
 
       if (note) {
         zhFinalHtml += `<span class="note-badge" data-note-para="${escapeHtml(p.id)}" title="查看译注">译注</span>`;
-        defaultMarginHtml = createMarginCardHtml("译者笺注 · NOTE", note.term || "典故与设定", note.note);
+        defaultMarginHtml = createMarginCardHtml("译注 · NOTE", note.term || "典故与设定", note.note);
       } else if (firstEntry && autoShownGlossaryCount < 3 && visibleIdx <= 18) {
         defaultMarginHtml = createMarginCardHtml(
-          `专名注 · ${firstEntry.en}`,
+          `专名 · ${firstEntry.en}`,
           firstEntry.zh,
           firstEntry.desc
         );
@@ -291,7 +246,6 @@
         <article class="para-row" id="${escapeHtml(p.id)}" data-para="${escapeHtml(p.id)}">
           <div class="para-num">${numLabel}</div>
           <p class="para-en ${isPoem ? "para-poem" : ""}">${enHtml}</p>
-          <p class="para-classical-col ${isPoem ? "para-poem" : ""}">${classicalColHtml}</p>
           <div class="center-hairline" aria-hidden="true"></div>
           <p class="para-zh ${isPoem ? "para-poem" : ""}">${zhFinalHtml}</p>
           <aside class="margin-slot">${defaultMarginHtml}</aside>
@@ -310,7 +264,7 @@
         if (!row) return;
         const slot = row.querySelector(".margin-slot");
         if (slot) {
-          slot.innerHTML = createMarginCardHtml(`专名注 · ${entry.en}`, entry.zh, entry.desc);
+          slot.innerHTML = createMarginCardHtml(`专名 · ${entry.en}`, entry.zh, entry.desc);
         }
         els.spreadRows.querySelectorAll(".para-row.focused").forEach((r) => r.classList.remove("focused"));
         row.classList.add("focused");
@@ -327,36 +281,12 @@
         const row = badge.closest(".para-row");
         const slot = row && row.querySelector(".margin-slot");
         if (slot) {
-          slot.innerHTML = createMarginCardHtml("译者笺注 · NOTE", note.term || "典故与设定", note.note);
+          slot.innerHTML = createMarginCardHtml("译注 · NOTE", note.term || "典故与设定", note.note);
         }
       };
       badge.addEventListener("click", showNoteCard);
       badge.addEventListener("mouseenter", showNoteCard);
     });
-
-    updateEditionCaption();
-  }
-
-  async function loadChapter(chNum, scrollTop = false) {
-    const chMeta = state.manifest.chapters.find((c) => c.chapter === chNum);
-    if (!chMeta || !chMeta.translated) return;
-
-    state.currentChapter = chNum;
-    localStorage.setItem("nl_chapter", String(chNum));
-    renderToc();
-
-    const pad = String(chNum).padStart(2, "0");
-    const res = await fetch(`./data/chapter-${pad}.json?t=${Date.now()}`);
-    const doc = await res.json();
-    state.currentDoc = doc;
-
-    const roman = ROMAN_NUMERALS[chNum] || String(chNum);
-    els.chapterRoman.textContent = roman;
-    els.chapterTitleZh.textContent = doc.title_zh;
-    els.chapterTitleEn.textContent = doc.title_en;
-    els.headBreadcrumb.textContent = `CHAPTER ${roman} · 第${CN_NUMERALS[chNum]}章 · ${doc.title_zh}`;
-
-    renderCurrentChapterRows();
 
     const prevMeta = state.manifest.chapters.find((c) => c.chapter === chNum - 1 && c.translated);
     const nextMeta = state.manifest.chapters.find((c) => c.chapter === chNum + 1 && c.translated);
@@ -417,10 +347,6 @@
       applySpineState();
     });
 
-    els.regBtns.forEach((btn) => {
-      btn.addEventListener("click", () => applyRegister(btn.dataset.reg, true));
-    });
-
     els.modeBtns.forEach((btn) => {
       btn.addEventListener("click", () => applyMode(btn.dataset.mode));
     });
@@ -469,7 +395,6 @@
 
   async function init() {
     applyTheme(state.theme);
-    applyRegister(state.register, false);
     applyMode(state.mode);
     applyFontScale(0);
     applySpineState();
@@ -495,6 +420,6 @@
 
   init().catch((err) => {
     console.error("Reader init error:", err);
-    els.spreadRows.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:40px;">正在载入章节译文数据…</p>`;
+    els.spreadRows.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:40px;">正在载入章节数据…</p>`;
   });
 })();

@@ -11,9 +11,8 @@ DOWNLOADS_DIR = PROJECT_DIR / "docs" / "downloads"
 DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 BOOK_UUIDS = {
-    "classical": "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180001",
+    "zh": "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180001",
     "bilingual": "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180002",
-    "modern": "urn:uuid:7b91e4a0-8f42-4d3a-9c61-191204180003",
 }
 
 EPUB_CSS = """@charset "UTF-8";
@@ -160,7 +159,7 @@ def format_inline_markup(text: str) -> str:
     return escaped
 
 
-def render_chapter_xhtml(doc: dict, edition: str) -> str:
+def render_chapter_xhtml(doc: dict, bilingual: bool) -> str:
     ch = doc["chapter"]
     title_zh = html.escape(doc["title_zh"])
     title_en = html.escape(doc["title_en"])
@@ -179,18 +178,14 @@ def render_chapter_xhtml(doc: dict, edition: str) -> str:
     for idx, p in enumerate(paras):
         if idx == 0 and p["en"].strip().lower() == doc["title_en"].strip().lower():
             continue
-        target_zh = (
-            p.get("zh_modern") or p["zh"]
-            if edition in ("modern", "bilingual")
-            else p["zh"]
-        )
+        target_zh = p["zh"]
         is_poem = ("\n\n" in p["en"] and len(p["en"].splitlines()) >= 6) or target_zh.count("\n") >= 4
         if not is_poem and "\n\n" in target_zh:
             sub_segments = [format_inline_markup(seg.strip()) for seg in re.split(r"\n{2,}", target_zh) if seg.strip()]
         else:
             sub_segments = None
         zh_html = format_inline_markup(target_zh)
-        if edition == "bilingual":
+        if bilingual:
             en_html = format_inline_markup(p["en"])
             body_parts.append('  <div class="bi-pair">')
             body_parts.append(f'    <p class="para-en">{en_html}</p>')
@@ -239,8 +234,8 @@ def render_chapter_xhtml(doc: dict, edition: str) -> str:
 """
 
 
-def build_epub_package(chapters: list[dict], out_path: Path, edition: str, edition_label: str):
-    book_uuid = BOOK_UUIDS[edition]
+def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool, edition_label: str):
+    book_uuid = BOOK_UUIDS["bilingual" if bilingual else "zh"]
     book_title = f"夜之地（{edition_label}）"
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -269,12 +264,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, edition: str, editi
 """,
         )
 
-        total_chars = sum(
-            c.get("char_count_zh_modern") or c["char_count_zh"]
-            if edition == "modern"
-            else c["char_count_zh"]
-            for c in chapters
-        )
+        total_chars = sum(c["char_count_zh"] for c in chapters)
         total_words = sum(c["word_count_en"] for c in chapters)
         zf.writestr(
             "OEBPS/text/titlepage.xhtml",
@@ -286,7 +276,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, edition: str, editi
   <h1 class="book-title">夜 之 地</h1>
   <p class="book-subtitle">THE NIGHT LAND (1912) · {html.escape(edition_label)}</p>
   <p class="book-author">〔英〕威廉·霍普·霍奇森（William Hope Hodgson） 著</p>
-  <p class="book-subtitle" style="margin-top:3em;font-size:0.88em;">收录 {len(chapters)} 章 · 英文原著 {total_words:,} 词 · 中文 {total_chars:,} 字<br/>基于 Standard Ebooks (CC0 Public Domain) 权威底本双审精译</p>
+  <p class="book-subtitle" style="margin-top:3em;font-size:0.88em;">全书 {len(chapters)} 章 · 英文原著 {total_words:,} 词 · 中文 {total_chars:,} 字<br/>基于 Standard Ebooks (CC0 Public Domain) 底本译制</p>
 </body>
 </html>
 """,
@@ -310,7 +300,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, edition: str, editi
             ch = cdoc["chapter"]
             fname = f"chapter-{ch:02d}.xhtml"
             item_id = f"ch{ch:02d}"
-            zf.writestr(f"OEBPS/text/{fname}", render_chapter_xhtml(cdoc, edition=edition))
+            zf.writestr(f"OEBPS/text/{fname}", render_chapter_xhtml(cdoc, bilingual=bilingual))
             manifest_items.append(
                 f'<item id="{item_id}" href="text/{fname}" media-type="application/xhtml+xml"/>'
             )
@@ -347,7 +337,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, edition: str, editi
     <dc:creator>William Hope Hodgson（威廉·霍普·霍奇森）</dc:creator>
     <dc:language>zh-CN</dc:language>
     <dc:rights>Public Domain / CC0 1.0</dc:rights>
-    <dc:description>威廉·霍普·霍奇森 1912 年宇宙恐怖与垂死地球开山巨著《夜之地》（The Night Land）中文文学精校译本（{html.escape(edition_label)}）。</dc:description>
+    <dc:description>威廉·霍普·霍奇森 1912 年《夜之地》（The Night Land）中文全译本（{html.escape(edition_label)}）。</dc:description>
     <meta property="dcterms:modified">{now_iso}</meta>
   </metadata>
   <manifest>
@@ -366,11 +356,8 @@ def build_epub_package(chapters: list[dict], out_path: Path, edition: str, editi
 def main():
     ch_files = sorted(ZH_DIR.glob("chapter-*.json"))
     chapters = [json.loads(p.read_text(encoding="utf-8")) for p in ch_files]
-    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-zh.epub", "classical", "古雅史诗珍藏全译本")
-    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-bilingual.epub", "bilingual", "中英双语平行珍藏版")
-    modern_ready = [c for c in chapters if c.get("has_modern")]
-    if modern_ready:
-        build_epub_package(modern_ready, DOWNLOADS_DIR / "the-night-land-zh-modern.epub", "modern", "现代流畅白话全译本")
+    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-zh.epub", False, "中文全译本")
+    build_epub_package(chapters, DOWNLOADS_DIR / "the-night-land-bilingual.epub", True, "中英双语对照版")
 
 
 if __name__ == "__main__":

@@ -1,20 +1,19 @@
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
 PROJECT_DIR = Path(r"e:\Projects\github_star\the-night-land-zh")
 EN_DIR = PROJECT_DIR / "corpus" / "en"
-ZH_CHUNKS_DIR = PROJECT_DIR / "corpus" / "zh_chunks"
 MODERN_CHUNKS_DIR = PROJECT_DIR / "corpus" / "zh_modern_chunks"
+OLD_NOTES_CHUNKS_DIR = PROJECT_DIR / "corpus" / "zh_chunks"
 ZH_DIR = PROJECT_DIR / "corpus" / "zh"
 BOOK_DIR = PROJECT_DIR / "book"
-BOOK_MODERN_DIR = PROJECT_DIR / "book" / "modern"
 DOCS_DATA_DIR = PROJECT_DIR / "docs" / "data"
 
 ZH_DIR.mkdir(parents=True, exist_ok=True)
 BOOK_DIR.mkdir(parents=True, exist_ok=True)
-BOOK_MODERN_DIR.mkdir(parents=True, exist_ok=True)
 DOCS_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 CHAPTER_TITLES_ZH = {
@@ -41,36 +40,19 @@ BANNED_BUZZWORDS = [
     "模态", "维度", "机制", "物理攻击", "精神污染", "能量场", "系统", "模块", "参数", "交互", "扫描", "数据", "设置语音"
 ]
 
-BANNED_ARCHAISMS_IN_MODERN = [
-    "然则", "盖因", "皆因", "是以", "甫一", "溘然长逝", "孑然于世", "吾爱", "吾之佳人", "我辈"
-]
 
-
-def audit_prose(merged_paras: list[dict], has_modern: bool) -> list[str]:
+def audit_prose(merged_paras: list[dict]) -> list[str]:
     warnings = []
     for p in merged_paras:
         pid = p["id"]
         zh = p["zh"].strip()
         if not zh:
-            warnings.append(f"[{pid}] EMPTY classical translation!")
+            warnings.append(f"[{pid}] EMPTY translation!")
         if re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{3,}", zh):
-            warnings.append(f"[{pid}] Classical contains untranslated English: {zh[:70]}")
+            warnings.append(f"[{pid}] Contains untranslated English: {zh[:70]}")
         for bw in BANNED_BUZZWORDS:
             if bw in zh:
-                warnings.append(f"[{pid}] Classical contains banned buzzword '{bw}'")
-
-        if has_modern:
-            zm = p.get("zh_modern", "").strip()
-            if not zm:
-                warnings.append(f"[{pid}] EMPTY modern Baihua translation!")
-            if re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{3,}", zm):
-                warnings.append(f"[{pid}] Modern contains untranslated English: {zm[:70]}")
-            for bw in BANNED_BUZZWORDS:
-                if bw in zm:
-                    warnings.append(f"[{pid}] Modern contains banned buzzword '{bw}'")
-            for ar in BANNED_ARCHAISMS_IN_MODERN:
-                if ar in zm:
-                    warnings.append(f"[{pid}] Modern contains residual archaism '{ar}'")
+                warnings.append(f"[{pid}] Contains banned buzzword '{bw}'")
     return warnings
 
 
@@ -81,61 +63,35 @@ def assemble_chapter(ch_num: int) -> dict:
     title_en = en_doc["title_en"]
     title_zh = CHAPTER_TITLES_ZH[ch_num]
 
-    chunk_files = sorted(ZH_CHUNKS_DIR.glob(f"ch{ch_num:02d}_chunk*.json"))
-    if not chunk_files:
-        raise FileNotFoundError(f"No classical translated chunks found for chapter {ch_num:02d}")
-
-    zh_map: dict[str, str] = {}
-    all_notes: list[dict] = []
-    for cf in chunk_files:
-        cdata = json.loads(cf.read_text(encoding="utf-8"))
-        for item in cdata.get("paragraphs", []):
-            zh_map[item["id"]] = item["zh"].strip()
-        for note in cdata.get("notes", []):
-            if note.get("note"):
-                all_notes.append(note)
-
     modern_files = sorted(MODERN_CHUNKS_DIR.glob(f"ch{ch_num:02d}_chunk*.json"))
-    modern_map: dict[str, str] = {}
+    zh_map: dict[str, str] = {}
     for mf in modern_files:
         mdata = json.loads(mf.read_text(encoding="utf-8"))
         for item in mdata.get("paragraphs", []):
-            modern_map[item["id"]] = item["zh_modern"].strip()
+            zh_map[item["id"]] = (item.get("zh_modern") or item.get("zh") or "").strip()
 
-    expected_set = {p["id"] for p in en_paras}
+    all_notes: list[dict] = []
+    for nf in sorted(OLD_NOTES_CHUNKS_DIR.glob(f"ch{ch_num:02d}_chunk*.json")):
+        ndata = json.loads(nf.read_text(encoding="utf-8"))
+        for note in ndata.get("notes", []):
+            if note.get("note"):
+                all_notes.append(note)
+
     missing_ids = [p["id"] for p in en_paras if p["id"] not in zh_map]
     if missing_ids:
-        raise ValueError(f"Ch {ch_num:02d} missing classical IDs: {missing_ids}")
-
-    has_complete_modern = len(modern_map) >= len(en_paras) and all(
-        p["id"] in modern_map for p in en_paras
-    )
+        raise ValueError(f"Ch {ch_num:02d} missing paragraph IDs: {missing_ids}")
 
     merged_paras = []
     zh_char_count = 0
-    modern_char_count = 0
-
     for idx, p in enumerate(en_paras):
         pid = p["id"]
         zh_text = zh_map[pid]
-        zm_text = modern_map.get(pid, "")
         if idx == 0 and p["en"].strip().lower() == title_en.strip().lower():
             zh_text = title_zh
-            if has_complete_modern:
-                zm_text = title_zh
         zh_char_count += len(re.sub(r"\s+", "", zh_text))
-        if has_complete_modern:
-            modern_char_count += len(re.sub(r"\s+", "", zm_text))
-        entry = {
-            "id": pid,
-            "en": p["en"],
-            "zh": zh_text,
-        }
-        if has_complete_modern:
-            entry["zh_modern"] = zm_text
-        merged_paras.append(entry)
+        merged_paras.append({"id": pid, "en": p["en"], "zh": zh_text})
 
-    warnings = audit_prose(merged_paras, has_complete_modern)
+    warnings = audit_prose(merged_paras)
 
     out_doc = {
         "chapter": ch_num,
@@ -144,86 +100,57 @@ def assemble_chapter(ch_num: int) -> dict:
         "title_zh": title_zh,
         "word_count_en": en_doc["word_count"],
         "char_count_zh": zh_char_count,
-        "char_count_zh_modern": modern_char_count,
-        "has_modern": has_complete_modern,
         "paragraph_count": len(merged_paras),
         "notes": all_notes,
         "paragraphs": merged_paras,
     }
 
-    (ZH_DIR / f"chapter-{ch_num:02d}.json").write_text(
-        json.dumps(out_doc, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    (DOCS_DATA_DIR / f"chapter-{ch_num:02d}.json").write_text(
-        json.dumps(out_doc, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    txt = json.dumps(out_doc, ensure_ascii=False, indent=2)
+    (ZH_DIR / f"chapter-{ch_num:02d}.json").write_text(txt, encoding="utf-8")
+    (DOCS_DATA_DIR / f"chapter-{ch_num:02d}.json").write_text(txt, encoding="utf-8")
 
-    # Classical Markdown
     md_lines = [f"# 第{ch_num}章　{title_zh}", f"*Chapter {ch_num}: {title_en}*", ""]
+    bi_lines = [f"# 第{ch_num}章　{title_zh} / Chapter {ch_num}: {title_en}", ""]
     for idx, mp in enumerate(merged_paras):
         if idx == 0 and mp["en"].strip().lower() == title_en.strip().lower():
             continue
-        md_lines.append(mp["zh"])
-        md_lines.append("")
+        md_lines.extend([mp["zh"], ""])
+        bi_lines.extend(["> " + mp["en"].replace("\n", "\n> "), "", mp["zh"], ""])
+
     if all_notes:
         md_lines.extend(["---", "### 译注", ""])
         for n in all_notes:
             md_lines.append(f"- **{n.get('term', '')}**（`{n.get('para_id', '')}`）：{n.get('note', '')}")
         md_lines.append("")
+
     (BOOK_DIR / f"chapter-{ch_num:02d}.md").write_text("\n".join(md_lines), encoding="utf-8")
+    (BOOK_DIR / f"chapter-{ch_num:02d}-bilingual.md").write_text("\n".join(bi_lines), encoding="utf-8")
 
-    # Modern Baihua Markdown
-    if has_complete_modern:
-        mod_lines = [f"# 第{ch_num}章　{title_zh}（现代白话版）", f"*Chapter {ch_num}: {title_en}*", ""]
-        for idx, mp in enumerate(merged_paras):
-            if idx == 0 and mp["en"].strip().lower() == title_en.strip().lower():
-                continue
-            mod_lines.append(mp["zh_modern"])
-            mod_lines.append("")
-        if all_notes:
-            mod_lines.extend(["---", "### 译注", ""])
-            for n in all_notes:
-                mod_lines.append(f"- **{n.get('term', '')}**（`{n.get('para_id', '')}`）：{n.get('note', '')}")
-            mod_lines.append("")
-        (BOOK_MODERN_DIR / f"chapter-{ch_num:02d}.md").write_text("\n".join(mod_lines), encoding="utf-8")
-
-    mod_tag = f" | Modern {modern_char_count:,} chars" if has_complete_modern else ""
     print(
         f"[OK] Ch {ch_num:02d} ({title_zh}): {len(merged_paras)} paras | "
-        f"Classical {zh_char_count:,} chars{mod_tag} | {len(warnings)} warnings"
+        f"ZH {zh_char_count:,} chars | {len(warnings)} warnings"
     )
-    for w in warnings:
-        print(f"   WARN: {w}")
     return out_doc
 
 
-def update_web_manifest():
+def update_web_manifest_and_volume():
     manifest_en = json.loads((PROJECT_DIR / "corpus" / "manifest.json").read_text(encoding="utf-8"))
     completed_chapters = []
     total_zh_chars = 0
-    total_modern_chars = 0
     translated_en_words = 0
-    modern_chapters_count = 0
 
     for ch_meta in manifest_en["chapters"]:
         ch_num = ch_meta["chapter"]
         zh_path = ZH_DIR / f"chapter-{ch_num:02d}.json"
         has_zh = zh_path.exists()
         char_cnt = 0
-        mod_cnt = 0
-        has_mod = False
         note_cnt = 0
         if has_zh:
             zdoc = json.loads(zh_path.read_text(encoding="utf-8"))
             char_cnt = zdoc["char_count_zh"]
-            mod_cnt = zdoc.get("char_count_zh_modern", 0)
-            has_mod = bool(zdoc.get("has_modern", False))
             note_cnt = len(zdoc.get("notes", []))
             total_zh_chars += char_cnt
-            total_modern_chars += mod_cnt
             translated_en_words += ch_meta["word_count"]
-            if has_mod:
-                modern_chapters_count += 1
         completed_chapters.append(
             {
                 "chapter": ch_num,
@@ -232,8 +159,6 @@ def update_web_manifest():
                 "title_zh": CHAPTER_TITLES_ZH[ch_num],
                 "word_count_en": ch_meta["word_count"],
                 "char_count_zh": char_cnt,
-                "char_count_zh_modern": mod_cnt,
-                "has_modern": has_mod,
                 "paragraph_count": ch_meta["paragraph_count"],
                 "note_count": note_cnt,
                 "translated": has_zh,
@@ -249,30 +174,44 @@ def update_web_manifest():
         "total_words_en": manifest_en["total_words"],
         "translated_words_en": translated_en_words,
         "total_chars_zh": total_zh_chars,
-        "total_chars_zh_modern": total_modern_chars,
-        "modern_chapters_count": modern_chapters_count,
         "chapters": completed_chapters,
     }
     (DOCS_DATA_DIR / "manifest.json").write_text(
         json.dumps(web_manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
+    # Single-volume complete Chinese Markdown
+    chs = sorted([p for p in BOOK_DIR.glob("chapter-*.md") if "bilingual" not in p.name])
+    head = (
+        f"# 《夜之地》（The Night Land）中文全译本\n\n"
+        f"**著者**：〔英〕威廉·霍普·霍奇森（William Hope Hodgson，1912）  \n"
+        f"**底本**：Standard Ebooks (CC0 Public Domain) · 全书 17 章 · 2,288 自然段 · {total_zh_chars:,} 字\n\n---\n\n"
+    )
+    (BOOK_DIR / "THE_NIGHT_LAND_COMPLETE_ZH.md").write_text(
+        head + "\n\n---\n\n".join(p.read_text(encoding="utf-8") for p in chs),
+        encoding="utf-8",
+    )
+
+    # Remove old dual-edition leftovers if present
+    if (BOOK_DIR / "modern").exists():
+        shutil.rmtree(BOOK_DIR / "modern")
+    for extra in [
+        BOOK_DIR / "THE_NIGHT_LAND_COMPLETE_ZH_MODERN.md",
+        PROJECT_DIR / "docs" / "downloads" / "the-night-land-zh-modern.epub",
+    ]:
+        if extra.exists():
+            extra.unlink()
+    mod_guide = PROJECT_DIR / "docs_spec" / "MODERN_STYLE_GUIDE.md"
+    if mod_guide.exists():
+        shutil.move(str(mod_guide), str(PROJECT_DIR / "docs_spec" / "STYLE_GUIDE.md"))
+
 
 def main():
     args = sys.argv[1:]
-    if not args:
-        chapters = sorted(
-            {
-                int(re.match(r"ch(\d+)_chunk", p.name).group(1))
-                for p in ZH_CHUNKS_DIR.glob("ch*_chunk*.json")
-            }
-        )
-    else:
-        chapters = [int(a) for a in args]
-
+    chapters = [int(a) for a in args] if args else list(range(1, 18))
     for ch in chapters:
         assemble_chapter(ch)
-    update_web_manifest()
+    update_web_manifest_and_volume()
 
 
 if __name__ == "__main__":

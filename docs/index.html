@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>夜之地 · THE NIGHT LAND — 双译风中文精校全译本（现代白话 &amp; 古雅史诗）</title>
-  <meta name="description" content="威廉·霍普·霍奇森 1912 年哥特宇宙恐怖与垂死地球开山史诗《夜之地》（The Night Land）中文双译风（现代流畅白话版 + 古雅史诗珍藏版）全译本与双语平行阅读站。" />
+  <title>夜之地 · THE NIGHT LAND — 中文全译本 &amp; 中英对照阅读</title>
+  <meta name="description" content="威廉·霍普·霍奇森 1912 年《夜之地》（The Night Land）中文白话全译本与中英逐段对照阅读站。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
@@ -12,7 +12,7 @@
 </head>
 <body>
   <div class="app-layout" id="appLayout">
-    <!-- Left Collapsible Collector's Book Spine -->
+    <!-- Left Collapsible Book Spine -->
     <aside class="book-spine" id="bookSpine" aria-label="全书章节目录">
       <div class="spine-brand">
         <svg class="redoubt-emblem" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,17 +35,16 @@
       <nav class="toc-scroll" id="tocList" aria-label="章节列表"></nav>
 
       <div class="spine-footer">
-        <div class="progress-track" title="全书精译完成度">
+        <div class="progress-track" title="全书翻译进度">
           <div class="progress-fill" id="bookProgressFill"></div>
         </div>
         <div class="progress-stats">
-          <span id="bookProgressLabel">全书精译载入中…</span>
+          <span id="bookProgressLabel">载入中…</span>
           <span id="bookCharCount"></span>
         </div>
-        <div class="epub-buttons epub-buttons-3">
-          <a class="btn-epub" href="./downloads/the-night-land-zh-modern.epub" download title="下载现代流畅白话版 EPUB">白话 EPUB</a>
-          <a class="btn-epub" href="./downloads/the-night-land-zh.epub" download title="下载古雅史诗珍藏版 EPUB">古雅 EPUB</a>
-          <a class="btn-epub" href="./downloads/the-night-land-bilingual.epub" download title="下载中英双语平行版 EPUB">双语 EPUB</a>
+        <div class="epub-buttons">
+          <a class="btn-epub" href="./downloads/the-night-land-zh.epub" download>纯中文 EPUB</a>
+          <a class="btn-epub" href="./downloads/the-night-land-bilingual.epub" download>中英双语 EPUB</a>
         </div>
       </div>
     </aside>
@@ -54,33 +53,25 @@
     <div class="reader-stage">
       <header class="running-head">
         <div class="head-left">
-          <button class="btn-icon" id="btnToggleSpine" type="button" title="展开或收起左侧书脊目录">☰ 目录</button>
+          <button class="btn-icon" id="btnToggleSpine" type="button" title="展开或收起左侧章节目录">☰ 目录</button>
           <span class="head-breadcrumb" id="headBreadcrumb">CHAPTER I · 丽人米尔达斯 / MIRDATH THE BEAUTIFUL</span>
         </div>
 
         <div class="head-controls">
-          <!-- Chinese Register Switch: Modern Baihua vs Classical Epic -->
-          <div class="mode-pills register-pills" role="tablist" aria-label="中文译风切换">
-            <button class="reg-btn active" data-reg="modern" type="button" title="自然好读的现代小说白话译本">现代白话</button>
-            <button class="reg-btn" data-reg="classical" type="button" title="复刻原著17世纪庄严感的古雅译本">古雅史诗</button>
-          </div>
-
-          <!-- Layout Mode Switch -->
-          <div class="mode-pills" role="tablist" aria-label="版式模式">
+          <div class="mode-pills" role="tablist" aria-label="阅读版式">
             <button class="mode-btn active" data-mode="parallel" type="button">中英对读</button>
             <button class="mode-btn" data-mode="zh" type="button">纯中文</button>
-            <button class="mode-btn" data-mode="dual_zh" type="button" title="左栏古雅史诗版 · 右栏现代白话版逐段对照">古白双译</button>
-            <button class="mode-btn" data-mode="en" type="button">英文原著</button>
+            <button class="mode-btn" data-mode="en" type="button">英文原版</button>
           </div>
 
-          <button class="btn-icon" id="btnThemeToggle" type="button" title="切换黑曜永夜版 / 典藏棉纸版">☀ 棉纸</button>
+          <button class="btn-icon" id="btnThemeToggle" type="button" title="切换永夜黑 / 棉纸白">☀ 棉纸</button>
 
           <div class="font-controls" aria-label="字号调节">
             <button class="btn-icon" id="btnFontDec" type="button" title="减小字号">A-</button>
             <button class="btn-icon" id="btnFontInc" type="button" title="增大字号">A+</button>
           </div>
 
-          <button class="btn-icon" id="btnOpenGlossary" type="button">专名典藏表</button>
+          <button class="btn-icon" id="btnOpenGlossary" type="button">专名表</button>
         </div>
       </header>
 
@@ -98,7 +89,6 @@
             </svg>
             <span class="fleuron-line"></span>
           </div>
-          <p class="edition-caption" id="editionCaption"></p>
         </header>
 
         <section class="spread-rows" id="spreadRows" aria-live="polite"></section>
@@ -111,11 +101,11 @@
     </div>
   </div>
 
-  <!-- Right Slide-over Glossary & Editorial Charter Drawer -->
+  <!-- Right Slide-over Glossary Drawer -->
   <div class="drawer-backdrop" id="glossaryBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <aside class="glossary-drawer">
       <div class="drawer-head">
-        <h2 id="drawerTitle">《夜之地》专名典藏与译例总表</h2>
+        <h2 id="drawerTitle">《夜之地》专有名词译表</h2>
         <button class="btn-icon" id="btnCloseGlossary" type="button">✕ 关闭</button>
       </div>
       <div class="drawer-search-bar">
@@ -123,7 +113,7 @@
           type="search"
           id="glossarySearch"
           class="drawer-search-input"
-          placeholder="检索专有名词（如：地脉灵流、守望巨灵、静默之屋、Mine Own…）"
+          placeholder="检索专有名词（如：地脉灵流、守望巨灵、静默之屋…）"
         />
       </div>
       <div class="drawer-body" id="glossaryList"></div>
