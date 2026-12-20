@@ -1,0 +1,199 @@
+{
+  "book_title_en": "The Night Land",
+  "book_title_zh": "夜之地",
+  "author_en": "William Hope Hodgson",
+  "author_zh": "威廉·霍普·霍奇森",
+  "published_year": 1912,
+  "total_words_en": 196903,
+  "translated_words_en": 196903,
+  "total_chars_zh": 281265,
+  "chapters": [
+    {
+      "chapter": 1,
+      "roman": "1",
+      "title_en": "Mirdath the Beautiful",
+      "title_zh": "丽人米尔达斯",
+      "word_count_en": 7169,
+      "char_count_zh": 10955,
+      "paragraph_count": 88,
+      "note_count": 8,
+      "translated": true
+    },
+    {
+      "chapter": 2,
+      "roman": "2",
+      "title_en": "The Last Redoubt",
+      "title_zh": "最后堡垒",
+      "word_count_en": 5851,
+      "char_count_zh": 9414,
+      "paragraph_count": 65,
+      "note_count": 9,
+      "translated": true
+    },
+    {
+      "chapter": 3,
+      "roman": "3",
+      "title_en": "The Quiet Calling",
+      "title_zh": "寂夜幽召",
+      "word_count_en": 6215,
+      "char_count_zh": 10055,
+      "paragraph_count": 79,
+      "note_count": 9,
+      "translated": true
+    },
+    {
+      "chapter": 4,
+      "roman": "4",
+      "title_en": "The Hushing of the Voice",
+      "title_zh": "声息骤绝",
+      "word_count_en": 10933,
+      "char_count_zh": 17006,
+      "paragraph_count": 138,
+      "note_count": 10,
+      "translated": true
+    },
+    {
+      "chapter": 5,
+      "roman": "5",
+      "title_en": "Into the Night Land",
+      "title_zh": "步入夜之地",
+      "word_count_en": 4914,
+      "char_count_zh": 7446,
+      "paragraph_count": 66,
+      "note_count": 6,
+      "translated": true
+    },
+    {
+      "chapter": 6,
+      "roman": "6",
+      "title_en": "The Way That I Did Go",
+      "title_zh": "孤征之途",
+      "word_count_en": 4646,
+      "char_count_zh": 7085,
+      "paragraph_count": 63,
+      "note_count": 5,
+      "translated": true
+    },
+    {
+      "chapter": 7,
+      "roman": "7",
+      "title_en": "The Night Land",
+      "title_zh": "夜之地",
+      "word_count_en": 23437,
+      "char_count_zh": 33229,
+      "paragraph_count": 236,
+      "note_count": 15,
+      "translated": true
+    },
+    {
+      "chapter": 8,
+      "roman": "8",
+      "title_en": "Down the Mighty Slope",
+      "title_zh": "下越万仞巨坡",
+      "word_count_en": 7247,
+      "char_count_zh": 10182,
+      "paragraph_count": 82,
+      "note_count": 5,
+      "translated": true
+    },
+    {
+      "chapter": 9,
+      "roman": "9",
+      "title_en": "The Dark Pyramid",
+      "title_zh": "幽暗巨塔",
+      "word_count_en": 19092,
+      "char_count_zh": 25982,
+      "paragraph_count": 206,
+      "note_count": 2,
+      "translated": true
+    },
+    {
+      "chapter": 10,
+      "roman": "10",
+      "title_en": "The Maid of the Olden Days",
+      "title_zh": "往昔少女",
+      "word_count_en": 11840,
+      "char_count_zh": 16813,
+      "paragraph_count": 138,
+      "note_count": 3,
+      "translated": true
+    },
+    {
+      "chapter": 11,
+      "roman": "11",
+      "title_en": "The Homeward Way",
+      "title_zh": "归途",
+      "word_count_en": 12358,
+      "char_count_zh": 17228,
+      "paragraph_count": 162,
+      "note_count": 5,
+      "translated": true
+    },
+    {
+      "chapter": 12,
+      "roman": "12",
+      "title_en": "Downward of the Gorge",
+      "title_zh": "幽峡下行",
+      "word_count_en": 19754,
+      "char_count_zh": 27479,
+      "paragraph_count": 257,
+      "note_count": 3,
+      "translated": true
+    },
+    {
+      "chapter": 13,
+      "roman": "13",
+      "title_en": "Homeward by the Shore",
+      "title_zh": "循岸归行",
+      "word_count_en": 28337,
+      "char_count_zh": 39185,
+      "paragraph_count": 330,
+      "note_count": 0,
+      "translated": true
+    },
+    {
+      "chapter": 14,
+      "roman": "14",
+      "title_en": "On the Island",
+      "title_zh": "孤岛之上",
+      "word_count_en": 12825,
+      "char_count_zh": 18177,
+      "paragraph_count": 136,
+      "note_count": 4,
+      "translated": true
+    },
+    {
+      "chapter": 15,
+      "roman": "15",
+      "title_en": "Past the House of Silence",
+      "title_zh": "行经静默之屋",
+      "word_count_en": 12082,
+      "char_count_zh": 16984,
+      "paragraph_count": 135,
+      "note_count": 7,
+      "translated": true
+    },
+    {
+      "chapter": 16,
+      "roman": "16",
+      "title_en": "In the Country of Silence",
+      "title_zh": "死寂之境",
+      "word_count_en": 8228,
+      "char_count_zh": 11288,
+      "paragraph_count": 84,
+      "note_count": 7,
+      "translated": true
+    },
+    {
+      "chapter": 17,
+      "roman": "17",
+      "title_en": "The Love Days",
+      "title_zh": "缱绻岁月",
+      "word_count_en": 1975,
+      "char_count_zh": 2757,
+      "paragraph_count": 23,
+      "note_count": 3,
+      "translated": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+corpus/chunks/
+corpus/drafts/
+corpus/zh_chunks/
+__pycache__/
+*.pyc
+.DS_Store

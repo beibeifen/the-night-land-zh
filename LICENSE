@@ -1,0 +1,17 @@
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) & MIT License
+
+1. Original English Text:
+   "The Night Land" (1912) by William Hope Hodgson, sourced from Standard Ebooks
+   (https://standardebooks.org/ebooks/william-hope-hodgson/the-night-land), is in the
+   Public Domain (CC0 1.0 Universal).
+
+2. Chinese Literary Translation, Editorial Notes & Glossary (`book/`, `corpus/zh/`, `docs/data/`, `docs/downloads/`, `docs_spec/`):
+   Licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+   https://creativecommons.org/licenses/by-sa/4.0/
+
+3. Reader Web Application & Build Scripts (`docs/*.html`, `docs/*.css`, `docs/*.js`, `scripts/`):
+   MIT License — Copyright (c) 2026 beibeifen.
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+   and associated documentation files to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software.

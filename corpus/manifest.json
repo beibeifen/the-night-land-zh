@@ -1,0 +1,124 @@
+{
+  "total_words": 196903,
+  "chapters": [
+    {
+      "chapter": 1,
+      "roman": "1",
+      "title_en": "Mirdath the Beautiful",
+      "word_count": 7169,
+      "paragraph_count": 88
+    },
+    {
+      "chapter": 2,
+      "roman": "2",
+      "title_en": "The Last Redoubt",
+      "word_count": 5851,
+      "paragraph_count": 65
+    },
+    {
+      "chapter": 3,
+      "roman": "3",
+      "title_en": "The Quiet Calling",
+      "word_count": 6215,
+      "paragraph_count": 79
+    },
+    {
+      "chapter": 4,
+      "roman": "4",
+      "title_en": "The Hushing of the Voice",
+      "word_count": 10933,
+      "paragraph_count": 138
+    },
+    {
+      "chapter": 5,
+      "roman": "5",
+      "title_en": "Into the Night Land",
+      "word_count": 4914,
+      "paragraph_count": 66
+    },
+    {
+      "chapter": 6,
+      "roman": "6",
+      "title_en": "The Way That I Did Go",
+      "word_count": 4646,
+      "paragraph_count": 63
+    },
+    {
+      "chapter": 7,
+      "roman": "7",
+      "title_en": "The Night Land",
+      "word_count": 23437,
+      "paragraph_count": 236
+    },
+    {
+      "chapter": 8,
+      "roman": "8",
+      "title_en": "Down the Mighty Slope",
+      "word_count": 7247,
+      "paragraph_count": 82
+    },
+    {
+      "chapter": 9,
+      "roman": "9",
+      "title_en": "The Dark Pyramid",
+      "word_count": 19092,
+      "paragraph_count": 206
+    },
+    {
+      "chapter": 10,
+      "roman": "10",
+      "title_en": "The Maid of the Olden Days",
+      "word_count": 11840,
+      "paragraph_count": 138
+    },
+    {
+      "chapter": 11,
+      "roman": "11",
+      "title_en": "The Homeward Way",
+      "word_count": 12358,
+      "paragraph_count": 162
+    },
+    {
+      "chapter": 12,
+      "roman": "12",
+      "title_en": "Downward of the Gorge",
+      "word_count": 19754,
+      "paragraph_count": 257
+    },
+    {
+      "chapter": 13,
+      "roman": "13",
+      "title_en": "Homeward by the Shore",
+      "word_count": 28337,
+      "paragraph_count": 330
+    },
+    {
+      "chapter": 14,
+      "roman": "14",
+      "title_en": "On the Island",
+      "word_count": 12825,
+      "paragraph_count": 136
+    },
+    {
+      "chapter": 15,
+      "roman": "15",
+      "title_en": "Past the House of Silence",
+      "word_count": 12082,
+      "paragraph_count": 135
+    },
+    {
+      "chapter": 16,
+      "roman": "16",
+      "title_en": "In the Country of Silence",
+      "word_count": 8228,
+      "paragraph_count": 84
+    },
+    {
+      "chapter": 17,
+      "roman": "17",
+      "title_en": "The Love Days",
+      "word_count": 1975,
+      "paragraph_count": 23
+    }
+  ]
+}

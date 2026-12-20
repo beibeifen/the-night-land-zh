@@ -1,0 +1,740 @@
+:root,
+[data-theme="obsidian"] {
+  --bg-canvas: #0b0c10;
+  --bg-spine: #08090c;
+  --bg-header: rgba(11, 12, 16, 0.92);
+  --bg-row-active: #13151d;
+  --bg-card: #12141b;
+  --bg-drawer: #0e1016;
+  --bg-pill: rgba(200, 157, 84, 0.08);
+  --border-hairline: rgba(200, 157, 84, 0.24);
+  --border-subtle: rgba(200, 157, 84, 0.12);
+  --accent-primary: #d4a857;
+  --accent-strong: #ecc97e;
+  --accent-muted: rgba(212, 168, 87, 0.65);
+  --text-zh: #ebe6dc;
+  --text-en: #9da4b0;
+  --text-muted: #737985;
+  --text-heading: #f5efe2;
+  --pill-active-bg: linear-gradient(135deg, #d8ad5d, #b5893a);
+  --pill-active-fg: #0b0c10;
+  --shadow-float: 0 18px 42px rgba(0, 0, 0, 0.62);
+  --font-size-zh: 18.5px;
+  --font-size-en: 15.5px;
+}
+
+[data-theme="vellum"] {
+  --bg-canvas: #f6f1e7;
+  --bg-spine: #efe8da;
+  --bg-header: rgba(246, 241, 231, 0.94);
+  --bg-row-active: #ebe3d3;
+  --bg-card: #faf6ee;
+  --bg-drawer: #f8f4ec;
+  --bg-pill: rgba(154, 52, 18, 0.06);
+  --border-hairline: rgba(145, 92, 56, 0.24);
+  --border-subtle: rgba(145, 92, 56, 0.13);
+  --accent-primary: #9a3412;
+  --accent-strong: #7c2d12;
+  --accent-muted: rgba(154, 52, 18, 0.72);
+  --text-zh: #1c1917;
+  --text-en: #524d47;
+  --text-muted: #857d73;
+  --text-heading: #151311;
+  --pill-active-bg: #9a3412;
+  --pill-active-fg: #faf6ee;
+  --shadow-float: 0 14px 36px rgba(62, 43, 24, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--text-zh);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+/* App Shell */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Left Collapsible Spine (1:1 from Obsidian Grimoire Mockup) */
+.book-spine {
+  width: 256px;
+  flex-shrink: 0;
+  background: var(--bg-spine);
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 40;
+  transition: width 0.25s ease, transform 0.25s ease;
+}
+
+.app-layout.spine-collapsed .book-spine {
+  width: 0;
+  overflow: hidden;
+  border-right: none;
+}
+
+.spine-brand {
+  padding: 28px 20px 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.redoubt-emblem {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  display: block;
+}
+
+.spine-title-zh {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--text-heading);
+  margin: 0 0 6px;
+  padding-left: 0.22em;
+}
+
+.spine-title-en {
+  font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--accent-primary);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.toc-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hairline) transparent;
+}
+
+.toc-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 9px 12px 9px 22px;
+  margin-bottom: 2px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.toc-item:hover {
+  color: var(--text-heading);
+  background: var(--bg-pill);
+}
+
+.toc-item.active {
+  color: var(--accent-strong);
+  font-weight: 600;
+  background: var(--bg-pill);
+}
+
+.toc-item.active::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-primary);
+}
+
+.toc-item.pending {
+  opacity: 0.42;
+}
+
+.toc-meta {
+  font-family: Georgia, serif;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.spine-footer {
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.progress-track {
+  height: 3px;
+  background: var(--border-subtle);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent-primary);
+  width: 100%;
+  transition: width 0.3s ease;
+}
+
+.progress-stats {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.epub-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-epub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-family: inherit;
+  color: var(--text-zh);
+  text-decoration: none;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background: transparent;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.btn-epub:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-strong);
+  background: var(--bg-pill);
+}
+
+/* Main Reader Stage */
+.reader-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Running-Head Bar */
+.running-head {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  height: 56px;
+  padding: 0 28px;
+  background: var(--bg-header);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.head-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.btn-icon {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.btn-icon:hover {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.head-breadcrumb {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14.5px;
+  letter-spacing: 0.09em;
+  color: var(--accent-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.head-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Mode Segmented Switch */
+.mode-pills {
+  display: inline-flex;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--bg-pill);
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.mode-btn:hover {
+  color: var(--text-heading);
+}
+
+.mode-btn.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-fg);
+  font-weight: 600;
+}
+
+.font-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Book Spread Container */
+.book-canvas {
+  width: 100%;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 56px 36px 110px;
+}
+
+/* Ornamental Letterpress Chapter Header (1:1 from Archival Vellum Mockup) */
+.chapter-ornament-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 8px auto 56px;
+}
+
+.chapter-roman {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 20px;
+  letter-spacing: 0.24em;
+  color: var(--accent-primary);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.chapter-main-zh {
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text-heading);
+  margin: 0 0 10px;
+  padding-left: 0.14em;
+}
+
+.chapter-sub-en {
+  font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--text-muted);
+  margin: 0 0 24px;
+  letter-spacing: 0.04em;
+}
+
+.fleuron-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--accent-primary);
+}
+
+.fleuron-line {
+  width: 110px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-hairline), transparent);
+}
+
+/* Synchronized Bilingual Paragraph Grid */
+.spread-rows {
+  position: relative;
+}
+
+.para-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 0.86fr) 1px minmax(0, 1.14fr) 230px;
+  column-gap: 26px;
+  padding: 18px 20px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  align-items: start;
+}
+
+.para-row:hover,
+.para-row.focused {
+  background: var(--bg-row-active);
+}
+
+.para-num {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--accent-muted);
+  padding-top: 5px;
+  text-align: right;
+  user-select: none;
+}
+
+.center-hairline {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border-subtle);
+}
+
+.para-en {
+  font-family: "EB Garamond", Georgia, "Times New Roman", serif;
+  font-size: var(--font-size-en);
+  line-height: 1.72;
+  color: var(--text-en);
+  margin: 0;
+  text-align: left;
+}
+
+.para-zh {
+  font-size: var(--font-size-zh);
+  line-height: 1.96;
+  color: var(--text-zh);
+  margin: 0;
+  text-align: justify;
+  letter-spacing: 0.02em;
+}
+
+.para-poem {
+  font-style: italic;
+  padding-left: 16px;
+  border-left: 2px solid var(--border-hairline);
+}
+
+/* Inline Glossary Dotted Gold Highlight */
+.glossary-term {
+  border-bottom: 1px dotted var(--accent-primary);
+  cursor: pointer;
+  padding-bottom: 1px;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.glossary-term:hover,
+.glossary-term.active {
+  color: var(--accent-strong);
+  border-bottom-style: solid;
+}
+
+.note-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--accent-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 3px;
+  padding: 0 5px;
+  margin-left: 5px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* Right Margin Archival Annotation Card */
+.margin-slot {
+  min-height: 1px;
+}
+
+.margin-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+  line-height: 1.62;
+  box-shadow: var(--shadow-float);
+  animation: fadeCard 0.2s ease;
+}
+
+@keyframes fadeCard {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.margin-card-kicker {
+  font-family: Georgia, serif;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  margin-bottom: 3px;
+  display: block;
+}
+
+.margin-card-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text-heading);
+  margin-bottom: 5px;
+}
+
+.margin-card-desc {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Single-Column Modes (Pure Chinese / Pure Original) */
+.book-canvas[data-mode="zh"] .para-row {
+  grid-template-columns: 64px minmax(0, 680px) 230px;
+  justify-content: center;
+}
+.book-canvas[data-mode="zh"] .para-en,
+.book-canvas[data-mode="zh"] .center-hairline {
+  display: none;
+}
+.book-canvas[data-mode="zh"] .para-zh {
+  text-indent: 2em;
+}
+.book-canvas[data-mode="zh"] .para-zh.para-poem {
+  text-indent: 0;
+}
+
+.book-canvas[data-mode="en"] .para-row {
+  grid-template-columns: 64px minmax(0, 680px);
+  justify-content: center;
+}
+.book-canvas[data-mode="en"] .para-zh,
+.book-canvas[data-mode="en"] .center-hairline,
+.book-canvas[data-mode="en"] .margin-slot {
+  display: none;
+}
+
+/* Bottom Chapter Pager */
+.chapter-pager {
+  max-width: 880px;
+  margin: 56px auto 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pager-btn {
+  background: transparent;
+  border: 1px solid var(--border-hairline);
+  color: var(--text-zh);
+  padding: 12px 22px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.pager-btn:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  color: var(--accent-strong);
+  background: var(--bg-pill);
+}
+
+.pager-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* Glossary & Editorial Spec Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.56);
+  z-index: 80;
+  display: none;
+  justify-content: flex-end;
+}
+
+.drawer-backdrop.open {
+  display: flex;
+}
+
+.glossary-drawer {
+  width: min(540px, 94vw);
+  height: 100vh;
+  background: var(--bg-drawer);
+  border-left: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-float);
+}
+
+.drawer-head {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-head h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: var(--text-heading);
+}
+
+.drawer-search-bar {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.drawer-search-input {
+  width: 100%;
+  padding: 9px 13px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 5px;
+  color: var(--text-zh);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px 36px;
+}
+
+.glossary-cat-title {
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  color: var(--accent-primary);
+  margin: 20px 0 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 6px;
+}
+
+.glossary-entry {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.glossary-entry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.glossary-entry-zh {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-heading);
+}
+
+.glossary-entry-en {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--accent-muted);
+}
+
+.glossary-entry-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 1120px) {
+  .para-row {
+    grid-template-columns: 44px minmax(0, 0.88fr) 1px minmax(0, 1.12fr);
+  }
+  .margin-slot {
+    grid-column: 2 / -1;
+    margin-top: 8px;
+  }
+  .margin-slot:empty {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .book-spine {
+    position: fixed;
+    left: 0;
+    top: 0;
+  }
+  .para-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .center-hairline {
+    display: none;
+  }
+  .para-num {
+    text-align: left;
+  }
+  .running-head {
+    padding: 0 14px;
+  }
+  .head-breadcrumb {
+    display: none;
+  }
+}
