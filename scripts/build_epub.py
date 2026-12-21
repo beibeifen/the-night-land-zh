@@ -276,7 +276,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool, ed
   <h1 class="book-title">夜 之 地</h1>
   <p class="book-subtitle">THE NIGHT LAND (1912) · {html.escape(edition_label)}</p>
   <p class="book-author">〔英〕威廉·霍普·霍奇森（William Hope Hodgson） 著</p>
-  <p class="book-subtitle" style="margin-top:3em;font-size:0.88em;">全书 {len(chapters)} 章 · 英文原著 {total_words:,} 词 · 中文 {total_chars:,} 字<br/>基于 Standard Ebooks (CC0 Public Domain) 底本译制</p>
+  <p class="book-subtitle" style="margin-top:3em;font-size:0.88em;">全书 {len(chapters)} 章 · 英文原著 {total_words:,} 词 · 中文 {total_chars:,} 字<br/>英文底本：Standard Ebooks（CC0 Public Domain）｜中文译文与译注：CC BY-SA 4.0</p>
 </body>
 </html>
 """,
@@ -336,7 +336,7 @@ def build_epub_package(chapters: list[dict], out_path: Path, bilingual: bool, ed
     <dc:title>{html.escape(book_title)}</dc:title>
     <dc:creator>William Hope Hodgson（威廉·霍普·霍奇森）</dc:creator>
     <dc:language>zh-CN</dc:language>
-    <dc:rights>Public Domain / CC0 1.0</dc:rights>
+    <dc:rights>Original English text: Public Domain (CC0 1.0); Chinese translation and editorial notes: CC BY-SA 4.0</dc:rights>
     <dc:description>威廉·霍普·霍奇森 1912 年《夜之地》（The Night Land）中文全译本（{html.escape(edition_label)}）。</dc:description>
     <meta property="dcterms:modified">{now_iso}</meta>
   </metadata>
