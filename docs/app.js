@@ -19,7 +19,7 @@
     mode: ["parallel", "zh", "en"].includes(rawSavedMode) ? rawSavedMode : "parallel",
     theme: localStorage.getItem("nl_theme") || "obsidian",
     fontScale: Number(localStorage.getItem("nl_font_scale") || 0),
-    spineCollapsed: localStorage.getItem("nl_spine_collapsed") === "1",
+    spineCollapsed: window.innerWidth <= 860 ? true : localStorage.getItem("nl_spine_collapsed") === "1",
   };
 
   const els = {
@@ -182,7 +182,13 @@
       .join("");
 
     els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
-      btn.addEventListener("click", () => loadChapter(Number(btn.dataset.ch), true));
+      btn.addEventListener("click", () => {
+        loadChapter(Number(btn.dataset.ch), true);
+        if (window.innerWidth <= 860) {
+          state.spineCollapsed = true;
+          applySpineState();
+        }
+      });
     });
   }
 
@@ -346,6 +352,13 @@
       state.spineCollapsed = !state.spineCollapsed;
       applySpineState();
     });
+    const spineBackdrop = document.createElement("div");
+    spineBackdrop.className = "spine-backdrop";
+    spineBackdrop.addEventListener("click", () => {
+      state.spineCollapsed = true;
+      applySpineState();
+    });
+    els.appLayout.appendChild(spineBackdrop);
 
     els.modeBtns.forEach((btn) => {
       btn.addEventListener("click", () => applyMode(btn.dataset.mode));
