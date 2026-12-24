@@ -1,8 +1,9 @@
 import json
 import re
+import sys
 from pathlib import Path
 
-PROJECT_DIR = Path(r"e:\Projects\github_star\the-night-land-zh")
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 EN_DIR = PROJECT_DIR / "corpus" / "en"
 ZH_DIR = PROJECT_DIR / "corpus" / "zh"
 
@@ -80,6 +81,12 @@ def main():
     for item in issues[:60]:
         print(" -", item)
 
+
+    if total_paras == 0:
+        print("[ERROR] No chapter files or paragraphs found — refusing to report a false pass.", file=sys.stderr)
+        sys.exit(1)
+    if issues:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

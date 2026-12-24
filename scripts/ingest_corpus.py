@@ -2,10 +2,11 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
+import os
 from pathlib import Path
 
-SE_DIR = Path(r"C:\Users\yuanrun\.gemini\antigravity\brain\fcb26823-d176-4e0e-bf89-33c8e8bfb24d\scratch\se-night-land\src\epub\text")
-PROJECT_DIR = Path(r"e:\Projects\github_star\the-night-land-zh")
+SE_DIR = Path(os.environ.get("BOOK_SOURCE_PATH", str(Path(__file__).resolve().parent.parent / "source_input")))
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 EN_OUT_DIR = PROJECT_DIR / "corpus" / "en"
 EN_OUT_DIR.mkdir(parents=True, exist_ok=True)
 

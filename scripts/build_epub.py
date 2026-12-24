@@ -5,7 +5,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-PROJECT_DIR = Path(r"e:\Projects\github_star\the-night-land-zh")
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 ZH_DIR = PROJECT_DIR / "corpus" / "zh"
 DOWNLOADS_DIR = PROJECT_DIR / "docs" / "downloads"
 DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
